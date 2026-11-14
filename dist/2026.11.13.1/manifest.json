@@ -1,0 +1,30 @@
+{
+  "name": "更多像素滤镜",
+  "version": "2026.11.13.1",
+  "script_sha256": "917e799a41712eff1dc819c2a6d46a240221b5e19f02e34e5e4d3e4a3b69f67c",
+  "script_bytes": 1313943,
+  "firmware": {
+    "id": "permanent-flashfix-20261113",
+    "name": "更多像素滤镜 · H 400×300 / L 200×150",
+    "filename": "JH_5408202611130001_0F14583C.bin",
+    "from_sha256": "a1f8d42ff8bdf7052986fdfad47f05bffe243b70b20c5317c3d72cf02a4b246c",
+    "from_sha256s": [
+      "a1f8d42ff8bdf7052986fdfad47f05bffe243b70b20c5317c3d72cf02a4b246c",
+      "4144c693a4f88c6f55b17d42defa026c1734762e0327115ae556cac630b14fec",
+      "2bee9d5779bef93a958e7f1c5f489bbce4659fee4251521e337a2fcc58ebdc19",
+      "af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9"
+    ],
+    "to_sha256": "5c30cc86dd7653cb4c59438e3660b81b97c5c7d45fdc46e3e943c1bb52293523",
+    "file_sha256": "23704722a192371387c69ce5317ab6c28177316e129b317d88db7b3438a95053",
+    "ram_flash_test_user_confirmed": true,
+    "cold_boot_verified": false
+  },
+  "dependencies": [
+    "Windows cmd.exe",
+    "Windows PowerShell 5.1",
+    "Windows .NET Framework"
+  ],
+  "online_target_configured": true,
+  "published": false,
+  "firmware_cold_boot_verified": false
+}

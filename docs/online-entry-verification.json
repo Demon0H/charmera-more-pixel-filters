@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "case": "download-good",
+      "status": "ok",
+      "error": null,
+      "downloads": 1
+    },
+    {
+      "case": "cache-good",
+      "status": "ok",
+      "error": null,
+      "downloads": 0
+    },
+    {
+      "case": "download-corrupt",
+      "status": "rejected",
+      "error": "Downloaded script hash mismatch. No script was executed.",
+      "downloads": 1
+    },
+    {
+      "case": "cache-corrupt",
+      "status": "rejected",
+      "error": "Cached script hash mismatch. No script was executed.",
+      "downloads": 0
+    },
+    {
+      "case": "network-error",
+      "status": "rejected",
+      "error": "Simulated offline network failure",
+      "downloads": 1
+    }
+  ],
+  "real_network_calls": 0,
+  "device_opens": 0,
+  "flash_writes": false,
+  "correct_hash_runs_menu": true,
+  "corrupt_download_or_cache_never_executed": true
+}

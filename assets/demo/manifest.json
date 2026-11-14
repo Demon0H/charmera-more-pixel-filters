@@ -1,0 +1,91 @@
+{
+  "source": "source-generated.png",
+  "source_sha256": "3b63c2892a1e2ece27d19c2463ffbe333b618e483105c3d9ed1e8f48bb563638",
+  "source_size": [
+    1448,
+    1086
+  ],
+  "generated_with": "built-in image_gen",
+  "processing_size": [
+    800,
+    600
+  ],
+  "method": "RGB to full-range integer BT.601 VYUY 4:2:2; real C capture kernel; integer YUV to RGB; PNG",
+  "actual_camera_photo": false,
+  "jpeg_sensor_and_exposure_simulated": false,
+  "c_kernel_sha256": "da782fd220b883a01fd2669a74df0893560fccaab4ab9f33aab82c0c84fb66d9",
+  "results": [
+    {
+      "label": "H1",
+      "palette": "青橙海报",
+      "logical_size": [
+        400,
+        300
+      ],
+      "filename": "H1.png",
+      "sha256": "7b4d8476e72838bebb6541f8387121379df73e95b8173fd70a82df4f06bf9e10",
+      "source_sha256": "3b63c2892a1e2ece27d19c2463ffbe333b618e483105c3d9ed1e8f48bb563638",
+      "kernel": "rp_fast_vyuy422"
+    },
+    {
+      "label": "H2",
+      "palette": "苔绿暗紫",
+      "logical_size": [
+        400,
+        300
+      ],
+      "filename": "H2.png",
+      "sha256": "29cf17ed9024091040ef7d9212086db1a275c9f973ad98ce735cfc3b60b4f06c",
+      "source_sha256": "3b63c2892a1e2ece27d19c2463ffbe333b618e483105c3d9ed1e8f48bb563638",
+      "kernel": "rp_fast_vyuy422"
+    },
+    {
+      "label": "H3",
+      "palette": "绿屏点阵",
+      "logical_size": [
+        400,
+        300
+      ],
+      "filename": "H3.png",
+      "sha256": "92b1003f3c612f5e5165cd2e52e4889c1443c87bcaf3c4ca1c8ba79b4309ede3",
+      "source_sha256": "3b63c2892a1e2ece27d19c2463ffbe333b618e483105c3d9ed1e8f48bb563638",
+      "kernel": "rp_fast_mono_vyuy422"
+    },
+    {
+      "label": "L1",
+      "palette": "青橙海报",
+      "logical_size": [
+        200,
+        150
+      ],
+      "filename": "L1.png",
+      "sha256": "3fece2aed5a1ac5701699383a8c97bddbdb050af7c2e149f5dbdbdf71d8060fd",
+      "source_sha256": "3b63c2892a1e2ece27d19c2463ffbe333b618e483105c3d9ed1e8f48bb563638",
+      "kernel": "rp_fast_vyuy422"
+    },
+    {
+      "label": "L2",
+      "palette": "苔绿暗紫",
+      "logical_size": [
+        200,
+        150
+      ],
+      "filename": "L2.png",
+      "sha256": "6f9cfee3ffe757afb9d4c8480a110dc91ebf8f4fc0d6d9b6886c0d126daf5947",
+      "source_sha256": "3b63c2892a1e2ece27d19c2463ffbe333b618e483105c3d9ed1e8f48bb563638",
+      "kernel": "rp_fast_vyuy422"
+    },
+    {
+      "label": "L3",
+      "palette": "绿屏点阵",
+      "logical_size": [
+        200,
+        150
+      ],
+      "filename": "L3.png",
+      "sha256": "e575c5872d7173028c2036b2b8b3aac25afc431c40d2da3397fd8230aec90f58",
+      "source_sha256": "3b63c2892a1e2ece27d19c2463ffbe333b618e483105c3d9ed1e8f48bb563638",
+      "kernel": "rp_fast_mono_vyuy422"
+    }
+  ]
+}

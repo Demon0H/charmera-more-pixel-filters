@@ -1,0 +1,36 @@
+{
+  "source": "https://github.com/chixi4/retro-pixelizer",
+  "algorithm": "bayer-8x8",
+  "strength": 30,
+  "default_preset": "teal-poster",
+  "camera_target_width": 200,
+  "tone": "neutral",
+  "palettes": {
+    "green-screen": {
+      "name": "绿屏点阵",
+      "algorithm": "luminance-bayer-8x8",
+      "provenance": "Approximate dark green and pale yellow-green sampled from user reference 5; full-range two-color halftone",
+      "colors": ["#0e1c02", "#ecfbce"]
+    },
+    "moss-plum": {
+      "name": "苔绿暗紫",
+      "provenance": "Approximate muted sage, cream, plum and ochre colors sampled from user references 3 and 4; not an upstream preset",
+      "colors": ["#3c1c2c", "#343c4c", "#4c6464", "#8ca48c", "#d4d4a4", "#cc9c4c", "#b45c2c", "#842434"]
+    },
+    "teal-poster": {
+      "name": "青橙海报",
+      "provenance": "Approximate colors sampled from user reference 1; not an upstream preset",
+      "colors": ["#130014", "#0c5e64", "#42979e", "#9fbfc1", "#ffffeb", "#f5d2ce", "#d68b3f", "#c34135"]
+    },
+    "sage-toy": {
+      "name": "柔和青橙",
+      "provenance": "Approximate colors sampled from user reference 2; not an upstream preset",
+      "colors": ["#392b3a", "#334e5c", "#548589", "#9abdb3", "#f2e2bc", "#f6c167", "#de854a", "#993a37"]
+    },
+    "dreamscape8": {
+      "name": "Dreamscape8",
+      "provenance": "Upstream palette, retained for comparison",
+      "colors": ["#c9cca1", "#caa05a", "#ae6a47", "#8b4049", "#543344", "#515262", "#63787d", "#8ea091"]
+    }
+  }
+}
