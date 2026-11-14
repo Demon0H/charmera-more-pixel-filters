@@ -2,7 +2,7 @@
 import base64,gzip,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-PATH=ROOT/'dist/2026.11.14.1/more-pixel-filters.ps1'
+PATH=ROOT/'dist/2026.11.14.2/more-pixel-filters.ps1'
 def encode(text):return base64.b64encode(gzip.compress(text.encode('utf-8'),mtime=0)).decode()
 text=PATH.read_text(encoding='ascii')
 head,body=(ROOT/'src/charmera_cmd_tests.cs').read_text(encoding='utf-8').split('namespace CharmeraCmd {',1)

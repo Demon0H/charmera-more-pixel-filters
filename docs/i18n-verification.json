@@ -6,7 +6,7 @@
     "en",
     "zh-CN"
   ],
-  "catalog_messages": 83,
+  "catalog_messages": 86,
   "formatting_placeholders_match": true,
   "language_toggle_and_fallback_verified": true,
   "explicit_parameter_overrides_environment": true,
@@ -16,6 +16,8 @@
     "failure_and_restore_cases": 6,
     "workflow_cases": 11,
     "cleanup_cases": 8,
+    "confirmation_cases": 8,
+    "cancel_before_staging_verified": true,
     "immutable_first_backup": true,
     "recovery_file_verified": true,
     "unknown_firmware_rejected": true,

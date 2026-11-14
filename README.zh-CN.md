@@ -14,7 +14,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## 下载
 
-[安装工具.ps1](dist/2026.11.14.1/more-pixel-filters.ps1) · [改版固件.bin](firmware/modified/JH_5408202611130001_0F14583C.bin) · [固件校验值](firmware/modified/SHA256SUMS)
+[安装工具.ps1](dist/2026.11.14.2/more-pixel-filters.ps1) · [改版固件.bin](firmware/modified/JH_5408202611130001_0F14583C.bin) · [固件校验值](firmware/modified/SHA256SUMS)
 
 只提供改版固件，不发布原版固件和个人备份。
 
@@ -28,7 +28,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 L 切换语言
 ```
 
-插好 SD 卡并连接 USB，选择 `1`，按提示完成相机升级并接回电脑验证。升级期间不要断电或拔卡。
+插好 SD 卡并连接 USB，选择 `1`，阅读风险提示并输入 `yes` 继续，按提示完成升级并接回电脑验证。升级期间不要断电或拔卡。
 
 ## 滤镜效果
 

@@ -14,7 +14,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## Downloads
 
-[PowerShell installer](dist/2026.11.14.1/more-pixel-filters.ps1) · [Modified firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Firmware checksums](firmware/modified/SHA256SUMS)
+[PowerShell installer](dist/2026.11.14.2/more-pixel-filters.ps1) · [Modified firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Firmware checksums](firmware/modified/SHA256SUMS)
 
 Only modified firmware is distributed. Stock firmware and personal backups are not published.
 
@@ -28,7 +28,7 @@ Only modified firmware is distributed. Stock firmware and personal backups are n
 L Switch language
 ```
 
-Insert the SD card, connect USB, and select `1`. Follow the upgrade and reconnect prompts. Do not disconnect power or remove the card during upgrading.
+Insert the SD card, connect USB, and select `1`. Read the risk notice and type `yes` to continue, then follow the upgrade and reconnect prompts. Do not disconnect power or remove the card during upgrading.
 
 ## Filters
 

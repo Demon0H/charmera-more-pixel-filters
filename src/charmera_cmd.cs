@@ -109,6 +109,11 @@ public static class I18n {
 {"\u8bf7\u9009\u62e9 [0-3]\uff1a","Choose [0-3/L]: "},
 {"\u8bf7\u8f93\u5165 0\u30011\u30012 \u6216 3\u3002","Enter 0, 1, 2, 3, or L."},
 {"\n\u672a\u5b8c\u6210\uff1a","\nNot completed: "}};
+    static I18n() {
+        English["刷写可能导致相机变砖或数据丢失，后果由你自行承担，本项目及作者不负责。"]="Flashing may brick the camera or cause data loss. You accept these risks; the project and authors are not responsible.";
+        English["输入小写 yes 继续，其他输入取消："]="Type lowercase yes to continue; anything else cancels: ";
+        English["已取消，未准备新的升级文件。"]="Cancelled. No new upgrade file was staged.";
+    }
     public static string T(string key) { return Zh?key:English[key]; }
 }
 
@@ -246,6 +251,7 @@ public sealed class Package {
     public string[] from_sha256s;
 }
 public sealed class Bundle {
+    public Dictionary<string,string[]> verified_variants;
     public Package package;
     public Dictionary<string,string> segments;
     public string header,bridge_page,f001,allocation,reader,cookie,image;
@@ -274,11 +280,12 @@ public sealed class App {
     public Func<string> Find;
     public Func<string,BackupRecord> ReadBackup;
     public Func<string,string> Wait;
+    public Func<bool> ConfirmUpgrade;
     public App(string source,string data) {
         bundle=json.Deserialize<Bundle>(source);Data=Path.GetFullPath(data);image=Convert.FromBase64String(bundle.image);
         Validate(bundle.package);
         Open=(drive,bridge)=>new Session(new NativeTransport(drive),bridge);
-        Find=Detect;ReadBackup=Backup;Wait=Reconnect;
+        Find=Detect;ReadBackup=Backup;Wait=Reconnect;ConfirmUpgrade=ConfirmFlash;
     }
     public static string Inflate(string encoded) {
         using(var m=new MemoryStream(Convert.FromBase64String(encoded)))
@@ -288,7 +295,11 @@ public sealed class App {
     public T ReadJson<T>(string path) { return json.Deserialize<T>(File.ReadAllText(path,Encoding.UTF8)); }
     public void SaveJson(string path,object value) { Util.SaveNew(path,new UTF8Encoding(false).GetBytes(json.Serialize(value))); }
     public string PendingPath { get { return Path.Combine(Data,"pending-upgrade.json"); } }
-    public HashSet<string> Supported() { return new HashSet<string>(Sources(bundle.package).Concat(new[]{bundle.package.to_sha256})); }
+    public IEnumerable<string> Targets(Package p) {
+        string[] variants;
+        return bundle.verified_variants!=null && bundle.verified_variants.TryGetValue(p.to_sha256,out variants)?new[]{p.to_sha256}.Concat(variants):new[]{p.to_sha256};
+    }
+    public HashSet<string> Supported() { return new HashSet<string>(Sources(bundle.package).Concat(Targets(bundle.package)).Concat(bundle.verified_variants==null?Enumerable.Empty<string>():bundle.verified_variants.Values.SelectMany(x=>x))); }
     public string[] Sources(Package p) { return p.from_sha256s??new[]{p.from_sha256}; }
     public byte[] Validate(Package p) {
         var match=System.Text.RegularExpressions.Regex.Match(p.filename??"",@"^JH_5408(\d{12})_([0-9A-F]{8})\.bin$");
@@ -481,7 +492,7 @@ public sealed class App {
     }
     public BackupRecord Complete(string drive,BackupRecord record) {
         Pending pending=ReadJson<Pending>(PendingPath);
-        Util.Require(record.drive==drive && record.two_reads_identical && record.sha256==pending.package.to_sha256,I18n.T("实际固件与目标不一致，保留升级文件和备份"));
+        Util.Require(record.drive==drive && record.two_reads_identical && Targets(pending.package).Contains(record.sha256),I18n.T("实际固件与目标不一致，保留升级文件和备份"));
         string path=OwnedFile(drive,pending);if(File.Exists(path))File.Delete(path);
         File.Move(PendingPath,Path.Combine(record.directory,"completed-upgrade.json"));return record;
     }
@@ -492,6 +503,12 @@ public sealed class App {
         Console.WriteLine(I18n.T("等待相机升级后接回…"));
         while(true) { try { return Find(); } catch(Win32Exception) {} catch(IOException) {} catch(InvalidOperationException) {}Thread.Sleep(1000); }
     }
+    public bool ConfirmFlash() {
+        Console.WriteLine(I18n.T("刷写可能导致相机变砖或数据丢失，后果由你自行承担，本项目及作者不负责。"));
+        Console.Write(I18n.T("输入小写 yes 继续，其他输入取消："));
+        if(String.Equals((Console.ReadLine()??"").Trim(),"yes",StringComparison.Ordinal))return true;
+        Console.WriteLine(I18n.T("已取消，未准备新的升级文件。"));return false;
+    }
     public void RunAction(string action) {
         Util.Require(action=="install"||action=="backup"||action=="restore",I18n.T("未知操作"));Directory.CreateDirectory(Data);
         Console.WriteLine(I18n.T("请先插入 SD 卡并连接 USB。"));string drive=Find();Console.WriteLine(I18n.T("已连接相机，正在双份备份…"));
@@ -500,12 +517,14 @@ public sealed class App {
         Package package=action=="restore"?Recovery(record):bundle.package;Validate(package);Console.WriteLine(I18n.T("目标：")+(package.id=="restore-original"?package.name:"More Pixel Filters | H 400x300 / L 200x150"));
         if(File.Exists(PendingPath)) {
             Pending pending=ReadJson<Pending>(PendingPath);
-            if(record.sha256==pending.package.to_sha256) { record=Complete(drive,record);Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。")); }
-            else if(package.to_sha256==pending.package.to_sha256) { drive=Wait(drive);record=Complete(drive,ReadBackup(drive));Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。")); }
+            if(Targets(pending.package).Contains(record.sha256)) { record=Complete(drive,record);Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。")); }
+            else if(package.to_sha256==pending.package.to_sha256) { if(!ConfirmUpgrade()) { Cancel(drive);return; } drive=Wait(drive);record=Complete(drive,ReadBackup(drive));Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。")); }
             else { Cancel(drive);Console.WriteLine(I18n.T("已撤回此前尚未执行的升级文件。")); }
         }
-        if(record.sha256==package.to_sha256) { Console.WriteLine(I18n.T("已安装此版本，无需重复升级。"));return; }
+        if(Targets(package).Contains(record.sha256)) { Console.WriteLine(I18n.T("已安装此版本，无需重复升级。"));return; }
         if(action=="restore")package=Recovery(record);
+        Util.Require(Sources(package).Contains(record.sha256),I18n.T("当前固件与升级包不匹配"));
+        if(!ConfirmUpgrade())return;
         Stage(drive,package,record);Console.WriteLine(I18n.T("升级文件已准备并读回校验。"));
         drive=Wait(drive);Console.WriteLine(I18n.T("已重新连接，正在验证实际固件…"));Complete(drive,ReadBackup(drive));
         Console.WriteLine(action=="restore"?I18n.T("恢复成功，实际固件一致，升级文件已清理。"):I18n.T("升级成功，实际固件一致，升级文件已清理。"));

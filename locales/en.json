@@ -81,5 +81,8 @@
   "\n0 退出\n1 一键安装（自动备份）\n2 备份原固件\n3 恢复原固件": "\n0 Exit\n1 Install (automatic backup)\n2 Back up current firmware\n3 Restore first backup",
   "请选择 [0-3]：": "Choose [0-3/L]: ",
   "请输入 0、1、2 或 3。": "Enter 0, 1, 2, 3, or L.",
-  "\n未完成：": "\nNot completed: "
+  "\n未完成：": "\nNot completed: ",
+  "刷写可能导致相机变砖或数据丢失，后果由你自行承担，本项目及作者不负责。": "Flashing may brick the camera or cause data loss. You accept these risks; the project and authors are not responsible.",
+  "输入小写 yes 继续，其他输入取消：": "Type lowercase yes to continue; anything else cancels: ",
+  "已取消，未准备新的升级文件。": "Cancelled. No new upgrade file was staged."
 }

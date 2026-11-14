@@ -56,7 +56,7 @@ public static class CmdTests {
     static int checks;
     static void Check(bool condition) { checks++;Util.Require(condition,"离线自检失败："+checks); }
     static void Reject(Action action) { bool rejected=false;try { action(); }catch(InvalidOperationException) { rejected=true; }catch(IOException) { rejected=true; }Check(rejected); }
-    static App New(string source,string dir) { return new App(source,dir); }
+    static App New(string source,string dir) { var app=new App(source,dir);app.ConfirmUpgrade=()=>true;return app; }
     static BackupRecord Fixture(App app,string name,byte[] raw) {
         string dir=Path.Combine(app.Data,"backups",name);Directory.CreateDirectory(dir);
         foreach(int pass in new[]{1,2})Util.SaveNew(Path.Combine(dir,"current-postbridge-pass"+pass+".bin"),raw);
@@ -167,6 +167,32 @@ public static class CmdTests {
                 Check(File.Exists(a.PendingPath)==(kind=="wrong-readback"));
                 Check(Directory.GetFiles(volume,"JH_*.bin").Length==(kind=="wrong-readback"?1:0));workflows++;
             }
+            int confirmationCases=0;var previousInput=Console.In;
+            try {
+                foreach(string answer in new[]{"yes"," yes ","Yes","YES","y","no",""}) {
+                    Console.SetIn(new StringReader(answer+"\n"));Check(app.ConfirmFlash()==(answer.Trim()=="yes"));confirmationCases++;
+                }
+                Console.SetIn(new StringReader(""));Check(!app.ConfirmFlash());confirmationCases++;
+            } finally { Console.SetIn(previousInput); }
+            foreach(string action in new[]{"install","restore"})foreach(bool resume in new[]{false,true}) {
+                App a=New(source,Path.Combine(root,"cancel-"+action+(resume?"-pending":"-new")));Directory.CreateDirectory(a.Data);
+                a.bundle.package.from_sha256s=a.bundle.package.from_sha256s.Concat(new[]{oldHash}).ToArray();
+                string volume=Path.Combine(a.Data,"card");Directory.CreateDirectory(volume);
+                var o=Fixture(a,"01-original",original);o.drive=volume;var n=Fixture(a,"02-new",device.Flash);n.drive=volume;
+                var cancelledRecord=action=="restore"?n:o;a.Find=()=>volume;a.ReadBackup=d=>cancelledRecord;
+                a.Open=(d,b)=>new Session(new FakeTransport(a),b);a.Wait=d=>{throw new InvalidOperationException("Unexpected wait after cancellation");};a.ConfirmUpgrade=()=>false;
+                if(resume) { a.Remember(cancelledRecord);var cancelledPackage=action=="restore"?a.Recovery(cancelledRecord):a.bundle.package;a.StageFiles(volume,cancelledPackage,cancelledRecord.sha256);a.SaveJson(a.PendingPath,new Pending{filename=cancelledPackage.filename,package=cancelledPackage}); }
+                a.RunAction(action);Check(!File.Exists(a.PendingPath) && Directory.GetFiles(volume,"JH_*.bin").Length==0);
+            }
+            if(app.bundle.verified_variants!=null) {
+                string restored="360fe6ec956ad8cb8a01ebf8d7c409d37472c1967b9e3980e8a87538a30c988b";
+                Check(app.Sources(app.bundle.package).Contains(restored));
+                Check(app.Targets(app.bundle.package).Contains("3c2f650ec431216715bfb937f3503ab8cba9654cdfab0c9d03fdc2114e244bfd"));
+                string card2=Path.Combine(root,"restored-device-install");Directory.CreateDirectory(card2);
+                app.StageFiles(card2,app.bundle.package,restored);Check(Directory.GetFiles(card2,"JH_*.bin").Length==1);
+                string unknown=restored.Substring(0,63)+(restored[63]=='0'?"1":"0");
+                Reject(()=>app.StageFiles(card2,app.bundle.package,unknown));Check(!app.Supported().Contains(unknown));
+            }
             var helpers=new List<object>();
             foreach(uint address in new uint[]{0x1ae750,0x240000,0x2415e4,0x600000,0x7fc000}) {
                 Layout l=app.MakeLayout(address);helpers.Add(new { address=address,code=Util.Hex(l.code),patches=l.patches.ToDictionary(x=>x.Key.ToString(),x=>x.Value) });
@@ -174,7 +200,7 @@ public static class CmdTests {
             Check(NativeTransport.Opens==initialOpens);
             return new JavaScriptSerializer().Serialize(new {
                 simulated_full_double_backups=2,allocation_reused_in_same_boot=device.Allocations==1,
-                failure_and_restore_cases=failureCases,workflow_cases=workflows,cleanup_cases=cleanCases,
+                failure_and_restore_cases=failureCases,workflow_cases=workflows,cleanup_cases=cleanCases,confirmation_cases=confirmationCases,cancel_before_staging_verified=true,
                 immutable_first_backup=true,recovery_file_verified=true,unknown_firmware_rejected=true,
                 actual_device_opens=NativeTransport.Opens-initialOpens,flash_writes=false,
                 spt_bytes=Marshal.SizeOf(typeof(Spt)),packet_bytes=Marshal.SizeOf(typeof(Packet)),
