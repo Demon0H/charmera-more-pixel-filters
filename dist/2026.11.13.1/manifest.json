@@ -25,6 +25,6 @@
     "Windows .NET Framework"
   ],
   "online_target_configured": true,
-  "published": false,
+  "published": true,
   "firmware_cold_boot_verified": false
 }
