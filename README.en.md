@@ -32,9 +32,11 @@ Insert the SD card, connect USB, and select `1`. Follow the upgrade and reconnec
 
 ## Filters
 
-![Six filters](assets/demo/comparison.png)
-
-Teal/orange, moss/plum, and green screen. H: 400×300; L: 200×150 logical pixels.
+| Palette | Detailed · 400×300 logical pixels | Soft · 200×150 logical pixels |
+|---|---|---|
+| Teal & orange | **H1**<br>![H1 Teal and orange](assets/demo/H1.png) | **L1**<br>![L1 Teal and orange](assets/demo/L1.png) |
+| Moss & plum | **H2**<br>![H2 Moss and plum](assets/demo/H2.png) | **L2**<br>![L2 Moss and plum](assets/demo/L2.png) |
+| Green screen | **H3**<br>![H3 Green screen](assets/demo/H3.png) | **L3**<br>![L3 Green screen](assets/demo/L3.png) |
 
 All six examples use [the same AI-generated source](assets/demo/source-generated.png) and the actual filter kernels. They are not camera photographs.
 
