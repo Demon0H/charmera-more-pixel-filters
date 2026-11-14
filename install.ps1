@@ -7,12 +7,12 @@ function Get-VerifiedHash([string]$Path) {
     finally { $Hasher.Dispose(); $Stream.Dispose() }
 }
 $Repository = 'Demon0H/charmera-more-pixel-filters'
-$ExpectedHash = '917e799a41712eff1dc819c2a6d46a240221b5e19f02e34e5e4d3e4a3b69f67c'
+$ExpectedHash = 'f427b9121cfedc27419c2f455c94169c93496ba7c112f258be034c8dcb27adb3'
 if ($Repository -eq 'OWNER/REPO') { throw 'This package has not been published: configure the GitHub repository first.' }
-$Uri = 'https://raw.githubusercontent.com/' + $Repository + '/main/dist/2026.11.13.1/more-pixel-filters.cmd'
+$Uri = 'https://raw.githubusercontent.com/' + $Repository + '/main/dist/2026.11.14.1/more-pixel-filters.ps1'
 $Cache = Join-Path $env:LOCALAPPDATA ('MorePixelFilters\downloads\' + $ExpectedHash)
 [IO.Directory]::CreateDirectory($Cache) | Out-Null
-$Target = Join-Path $Cache 'more-pixel-filters.cmd'
+$Target = Join-Path $Cache 'more-pixel-filters.ps1'
 if (Test-Path -LiteralPath $Target) {
     if ((Get-VerifiedHash $Target) -ne $ExpectedHash) {
         throw 'Cached script hash mismatch. No script was executed.'
@@ -30,7 +30,6 @@ if (Test-Path -LiteralPath $Target) {
         if (Test-Path -LiteralPath $Temporary) { Remove-Item -LiteralPath $Temporary }
     }
 }
-Push-Location -LiteralPath $Cache
-try { & $env:ComSpec /d /v:off /c more-pixel-filters.cmd }
-finally { Pop-Location }
+$Engine = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+& $Engine -NoLogo -NoProfile -ExecutionPolicy Bypass -File $Target
 if ($LASTEXITCODE -ne 0) { throw ('Menu exited with code ' + $LASTEXITCODE) }

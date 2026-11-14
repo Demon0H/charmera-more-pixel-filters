@@ -1,0 +1,86 @@
+{
+  "default_language": "system-ui",
+  "fallback_language": "en",
+  "system_ui_language_detection_verified": true,
+  "supported_languages": [
+    "en",
+    "zh-CN"
+  ],
+  "catalog_messages": 83,
+  "formatting_placeholders_match": true,
+  "language_toggle_and_fallback_verified": true,
+  "explicit_parameter_overrides_environment": true,
+  "backend": {
+    "simulated_full_double_backups": 2,
+    "allocation_reused_in_same_boot": true,
+    "failure_and_restore_cases": 6,
+    "workflow_cases": 11,
+    "cleanup_cases": 8,
+    "immutable_first_backup": true,
+    "recovery_file_verified": true,
+    "unknown_firmware_rejected": true,
+    "actual_device_opens": 0,
+    "flash_writes": false,
+    "spt_bytes": 56,
+    "packet_bytes": 88,
+    "data_buffer_offset": 24,
+    "cdb_offset": 36,
+    "sense_offset": 56,
+    "allocation_code": "08402de90109a0e3c857ffeb10000fe50110a0e30d7a01eb70029fe5181090e5011041e2181080e50880bde8",
+    "helpers": [
+      {
+        "address": 1763152,
+        "code": "10402de930409fe5000094e5ff0010e30500001a24109fe5010050e10200008a1c109fe5083cf9eb000000ea0100e0e3040084e50c009fe51080bde8d0e91a0000ff1f0080e81a0080e81a00",
+        "patches": {
+          "173592": 3943046860,
+          "173600": 3785359360,
+          "173604": 3818920961,
+          "173620": 3795917825
+        }
+      },
+      {
+        "address": 2359296,
+        "code": "10402de930409fe5000094e5ff0010e30500001a24109fe5010050e10200008a1c109fe5dcf5f6eb000000ea0100e0e3040084e50c009fe51080bde88002240000ff1f002001240020012400",
+        "patches": {
+          "173592": 3943195896,
+          "173600": 3785359360,
+          "173604": 3818920961,
+          "173620": 3795917825
+        }
+      },
+      {
+        "address": 2364900,
+        "code": "10402de930409fe5000094e5ff0010e30500001a24109fe5010050e10200008a1c109fe563f0f6eb000000ea0100e0e3040084e50c009fe51080bde86418240000ff1f002017240020172400",
+        "patches": {
+          "173592": 3943197297,
+          "173600": 3785359360,
+          "173604": 3818920961,
+          "173620": 3795917825
+        }
+      },
+      {
+        "address": 6291456,
+        "code": "10402de930409fe5000094e5ff0010e30500001a24109fe5010050e10200008a1c109fe5dcf5e7eb000000ea0100e0e3040084e50c009fe51080bde88002600000ff1f002001600020016000",
+        "patches": {
+          "173592": 3944178936,
+          "173600": 3785359360,
+          "173604": 3818920961,
+          "173620": 3795917825
+        }
+      },
+      {
+        "address": 8372224,
+        "code": "10402de930409fe5000094e5ff0010e30500001a24109fe5010050e10200008a1c109fe5dc05e0eb000000ea0100e0e3040084e50c009fe51080bde880c27f0000ff1f0020c17f0020c17f00",
+        "patches": {
+          "173592": 3944699128,
+          "173600": 3785359360,
+          "173604": 3818920961,
+          "173620": 3795917825
+        }
+      }
+    ]
+  },
+  "firmware_identical": true,
+  "device_operations": false,
+  "flash_writes": false
+}
