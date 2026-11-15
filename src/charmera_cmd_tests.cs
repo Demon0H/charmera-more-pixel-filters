@@ -14,6 +14,8 @@ public sealed class FakeTransport : ITransport {
     public uint Allocation=0x300000;
     public int Writes,Allocations,Disposals,FailedPage=-1;
     public bool CorruptGuard;
+    public bool RejectReads,WrongIdentity;
+    public List<string> Commands=new List<string>();
     public FakeTransport(App a) {
         app=a;Flash=new byte[0x200000];byte[] image=Convert.FromBase64String(a.bundle.image);
         Array.Copy(image,Flash,image.Length);for(int i=image.Length;i<Flash.Length;i++)Flash[i]=255;
@@ -24,9 +26,10 @@ public sealed class FakeTransport : ITransport {
     public uint Read(uint address) { return Util.Word(Ram,(int)address); }
     public byte[] Command(byte[] c,int size,byte[] incoming) {
         Session.ValidateCommand(c,size,incoming);
-        if(c[0]==0x12) { byte[] b=new byte[36];Array.Copy(Encoding.ASCII.GetBytes("GENPLUS USB-MSDC DISK A 1.00"),0,b,8,28);return b; }
+        Commands.Add(Util.Hex(c));
+        if(c[0]==0x12) { byte[] b=new byte[36];Array.Copy(Encoding.ASCII.GetBytes("GENPLUS USB-MSDC DISK A 1.00"),0,b,8,28);if(WrongIdentity)b[8]^=1;return b; }
         uint address=((uint)c[2]<<24)|((uint)c[3]<<16)|((uint)c[4]<<8)|c[5];
-        if(c[0]==0xfd && c[1]==0x28) { uint v=Read(address);return new[]{(byte)(v>>24),(byte)(v>>16),(byte)(v>>8),(byte)v}; }
+        if(c[0]==0xfd && c[1]==0x28) { if(RejectReads)throw new UsbCommandException(c,0,2,4,0,Util.Bytes("f00002000000000a0000000004010000"));uint v=Read(address);return new[]{(byte)(v>>24),(byte)(v>>16),(byte)(v>>8),(byte)v}; }
         if(c[0]==0xfd && c[1]==0x2a) {
             Writes++;Put(address,((uint)incoming[0]<<24)|((uint)incoming[1]<<16)|((uint)incoming[2]<<8)|incoming[3]);return incoming;
         }
@@ -56,7 +59,7 @@ public static class CmdTests {
     static int checks;
     static void Check(bool condition) { checks++;Util.Require(condition,"离线自检失败："+checks); }
     static void Reject(Action action) { bool rejected=false;try { action(); }catch(InvalidOperationException) { rejected=true; }catch(IOException) { rejected=true; }Check(rejected); }
-    static App New(string source,string dir) { var app=new App(source,dir);app.ConfirmUpgrade=()=>true;return app; }
+    static App New(string source,string dir) { var app=new App(source,dir);app.ConfirmUpgrade=()=>true;app.GetRecovery=()=>app.bundle.package;return app; }
     static BackupRecord Fixture(App app,string name,byte[] raw) {
         string dir=Path.Combine(app.Data,"backups",name);Directory.CreateDirectory(dir);
         foreach(int pass in new[]{1,2})Util.SaveNew(Path.Combine(dir,"current-postbridge-pass"+pass+".bin"),raw);
@@ -134,38 +137,58 @@ public static class CmdTests {
             }
             File.WriteAllBytes(Path.Combine(saved.directory,"current-postbridge-pass2.bin"),device.Flash);
             Reject(()=>restore.Remember(current));
-            // Run the actual install/backup/restore control flow with temp SD roots.
+            // Factory-to-modified staging never needs memory access or a pre-flash backup.
             int workflows=0;
-            foreach(string kind in new[]{"install","already","backup","restore","restore-already","resume","completed","wrong-readback","unknown","cancel-install","cancel-restore"}) {
+            foreach(string kind in new[]{"install-stock","install-bridge","download","restore-shared","restore-local","resume-stock","resume-old","completed","wrong-readback","unknown-readback","cancel","cancel-pending","wrong-device","download-error","missing-bridge-after","changed-pending","other-upgrade"}) {
                 App a=New(source,Path.Combine(root,"flow-"+kind));Directory.CreateDirectory(a.Data);
                 a.bundle.package.from_sha256s=a.bundle.package.from_sha256s.Concat(new[]{oldHash}).ToArray();
                 string volume=Path.Combine(a.Data,"card");Directory.CreateDirectory(volume);
                 var native=new FakeTransport(a);a.Open=(d,b)=>new Session(native,b);a.Find=()=>volume;
                 BackupRecord o=Fixture(a,"01-original",original),n=Fixture(a,"02-new",device.Flash);
                 o.drive=n.drive=volume;
-                int reads=0,waits=0;
-                bool startsNew=kind=="already"||kind=="completed"||kind=="restore"||kind=="cancel-install";
-                bool restoring=kind.StartsWith("restore",StringComparison.Ordinal)||kind=="cancel-restore";
+                string spareDir=Path.Combine(a.Data,"recovery");Directory.CreateDirectory(spareDir);
+                byte[] spareRaw=Util.Slice(original,0,0x1e0000);
+                string spareName="JH_5408202505201029_"+Util.Sum(spareRaw).ToString("X8")+".bin";
+                string spareFile=Path.Combine(spareDir,spareName);Util.SaveNew(spareFile,spareRaw);
+                Package spare=new Package { id="shared-bridge-recovery",filename=spareName,source_path=spareFile,
+                    name="Shared recovery fixture",file_sha256=Util.Hash(spareRaw),to_sha256=oldHash };
+                int reads=0,waits=0,downloads=0,confirmations=0;
+                bool restoring=kind.StartsWith("restore-",StringComparison.Ordinal);
+                bool pending=kind.StartsWith("resume-",StringComparison.Ordinal)||kind=="completed"||kind=="cancel-pending"||kind=="changed-pending";
+                native.RejectReads=kind!="install-bridge" && kind!="completed" && kind!="resume-old";
+                native.WrongIdentity=kind=="wrong-device";
+                a.GetRecovery=()=> { downloads++;if(kind=="download-error")throw new IOException("Simulated download failure");return spare; };
                 a.ReadBackup=d=>{
-                    reads++;BackupRecord r=reads==1?(startsNew?n:o):(restoring?o:n);
+                    reads++;
+                    Check(waits>0 || kind=="completed" || kind=="resume-old");
+                    if(kind=="missing-bridge-after")throw new UsbCommandException(Session.Cdb(0xfd,0x28,0),0,2,4,0,new byte[32]);
+                    BackupRecord r=waits==0?(kind=="completed"?n:o):(restoring?o:n);
                     if(kind=="wrong-readback")r=o;
-                    if(kind=="unknown")r=new BackupRecord { directory=o.directory,drive=volume,two_reads_identical=true,sha256="unknown" };
+                    if(kind=="unknown-readback")r=new BackupRecord { directory=n.directory,drive=volume,two_reads_identical=true,sha256="unknown" };
                     return r;
                 };
-                a.Wait=d=>{ waits++;return volume; };
-                if(kind=="resume"||kind=="completed"||kind=="cancel-restore") {
-                    a.StageFiles(volume,a.bundle.package,oldHash);a.SaveJson(a.PendingPath,new Pending { filename=a.bundle.package.filename,package=a.bundle.package });
+                a.Wait=d=> {
+                    Check(confirmations==1 && File.Exists(a.PendingPath));
+                    if(!pending)Check(native.Commands.All(c=>c=="120000002400") && native.Writes==0 && reads==0);
+                    waits++;native.RejectReads=false;return volume;
+                };
+                a.ConfirmUpgrade=()=> { confirmations++;Check(downloads==1 && File.Exists(spareFile));return kind!="cancel" && kind!="cancel-pending"; };
+                if(pending) {
+                    a.StageFiles(volume,a.bundle.package,oldHash);a.SaveJson(a.PendingPath,new Pending { drive=volume,filename=a.bundle.package.filename,package=a.bundle.package,source_unverified=true });
+                    if(kind=="changed-pending")File.AppendAllText(Path.Combine(volume,a.bundle.package.filename),"changed");
                 }
-                if(kind=="cancel-install") {
-                    a.Remember(o);Package p=a.Recovery(n);a.StageFiles(volume,p,n.sha256);a.SaveJson(a.PendingPath,new Pending { filename=p.filename,package=p });
-                }
-                string action=kind=="backup"?"backup":restoring?"restore":"install";
-                bool fails=kind=="wrong-readback"||kind=="unknown";
+                if(kind=="restore-local")a.Remember(o);
+                if(kind=="other-upgrade")File.WriteAllText(Path.Combine(volume,"JH_other.bin"),"not ours");
+                if(kind=="download")a.Find=()=> { throw new InvalidOperationException("Downloading must not require a camera"); };
+                string action=kind=="download"?"download":restoring?"restore":"install";
+                bool fails=new[]{"wrong-readback","unknown-readback","wrong-device","download-error","missing-bridge-after","changed-pending","other-upgrade"}.Contains(kind);
                 if(fails)Reject(()=>a.RunAction(action));else a.RunAction(action);
-                Check(reads==(kind=="install"||kind=="restore"||kind=="resume"||kind=="wrong-readback"?2:1));
-                Check(waits==(reads==2?1:0));
-                Check(File.Exists(a.PendingPath)==(kind=="wrong-readback"));
-                Check(Directory.GetFiles(volume,"JH_*.bin").Length==(kind=="wrong-readback"?1:0));workflows++;
+                bool retained=new[]{"wrong-readback","unknown-readback","missing-bridge-after","changed-pending"}.Contains(kind);
+                Check(File.Exists(a.PendingPath)==retained);
+                Check(Directory.GetFiles(volume,"JH_*.bin").Length==((retained||kind=="other-upgrade")?1:0));
+                if(kind=="download"||kind=="cancel"||kind=="cancel-pending"||kind=="wrong-device"||kind=="download-error"||kind=="changed-pending"||kind=="other-upgrade")Check(waits==0 && reads==0);
+                if(kind=="completed")Check(waits==0 && confirmations==0 && reads==1);
+                Check(downloads==1);workflows++;
             }
             int confirmationCases=0;var previousInput=Console.In;
             try {
@@ -174,16 +197,23 @@ public static class CmdTests {
                 }
                 Console.SetIn(new StringReader(""));Check(!app.ConfirmFlash());confirmationCases++;
             } finally { Console.SetIn(previousInput); }
-            foreach(string action in new[]{"install","restore"})foreach(bool resume in new[]{false,true}) {
-                App a=New(source,Path.Combine(root,"cancel-"+action+(resume?"-pending":"-new")));Directory.CreateDirectory(a.Data);
-                a.bundle.package.from_sha256s=a.bundle.package.from_sha256s.Concat(new[]{oldHash}).ToArray();
-                string volume=Path.Combine(a.Data,"card");Directory.CreateDirectory(volume);
-                var o=Fixture(a,"01-original",original);o.drive=volume;var n=Fixture(a,"02-new",device.Flash);n.drive=volume;
-                var cancelledRecord=action=="restore"?n:o;a.Find=()=>volume;a.ReadBackup=d=>cancelledRecord;
-                a.Open=(d,b)=>new Session(new FakeTransport(a),b);a.Wait=d=>{throw new InvalidOperationException("Unexpected wait after cancellation");};a.ConfirmUpgrade=()=>false;
-                if(resume) { a.Remember(cancelledRecord);var cancelledPackage=action=="restore"?a.Recovery(cancelledRecord):a.bundle.package;a.StageFiles(volume,cancelledPackage,cancelledRecord.sha256);a.SaveJson(a.PendingPath,new Pending{filename=cancelledPackage.filename,package=cancelledPackage}); }
-                a.RunAction(action);Check(!File.Exists(a.PendingPath) && Directory.GetFiles(volume,"JH_*.bin").Length==0);
+            int downloadCases=0;
+            foreach(string kind in new[]{"good","corrupt","offline","cache-good","cache-corrupt"}) {
+                App a=New(source,Path.Combine(root,"download-"+kind));Package p=a.bundle.package;
+                byte[] raw=Convert.FromBase64String(a.bundle.image);int requests=0;
+                a.Download=url=> { requests++;if(kind=="offline")throw new IOException("Offline");if(kind=="corrupt")raw[100]^=1;return raw; };
+                string cached=Path.Combine(a.Data,"recovery",p.filename);
+                if(kind.StartsWith("cache-",StringComparison.Ordinal)) { Directory.CreateDirectory(Path.GetDirectoryName(cached));File.WriteAllBytes(cached,kind=="cache-good"?raw:new byte[]{1}); }
+                if(kind=="good"||kind=="cache-good") { var p2=a.DownloadVerified(p,"https://example.invalid/recovery");Check(Util.Hash(a.Validate(p2))==p.file_sha256); }
+                else Reject(()=>a.DownloadVerified(p,"https://example.invalid/recovery"));
+                Check(requests==(kind.StartsWith("cache-",StringComparison.Ordinal)?0:1));
+                if(kind=="corrupt"||kind=="offline")Check(!File.Exists(cached));
+                if(kind=="cache-corrupt")Check(File.ReadAllBytes(cached).Length==1);
+                downloadCases++;
             }
+            var usbError=new UsbCommandException(Session.Cdb(0xfd,0x28,0),0,2,4,0,Util.Bytes("f00002000000000a0000000004010000"));
+            Check(usbError.ReadRejected && usbError.Message.Contains("CDB=fd28") && usbError.Message.Contains("sense=f00002"));
+            Check(!new UsbCommandException(Session.Cdb(0xfd,0x28,0),5,2,4,0,new byte[32]).ReadRejected);
             if(app.bundle.verified_variants!=null) {
                 string restored="360fe6ec956ad8cb8a01ebf8d7c409d37472c1967b9e3980e8a87538a30c988b";
                 Check(app.Sources(app.bundle.package).Contains(restored));
@@ -201,7 +231,8 @@ public static class CmdTests {
             return new JavaScriptSerializer().Serialize(new {
                 simulated_full_double_backups=2,allocation_reused_in_same_boot=device.Allocations==1,
                 failure_and_restore_cases=failureCases,workflow_cases=workflows,cleanup_cases=cleanCases,confirmation_cases=confirmationCases,cancel_before_staging_verified=true,
-                immutable_first_backup=true,recovery_file_verified=true,unknown_firmware_rejected=true,
+                immutable_first_backup=true,recovery_file_verified=true,unknown_readback_rejected=true,
+                factory_install_requires_no_bridge=true,pre_flash_usb_is_inquiry_only=true,recovery_download_cases=downloadCases,pre_flash_backup=false,
                 actual_device_opens=NativeTransport.Opens-initialOpens,flash_writes=false,
                 spt_bytes=Marshal.SizeOf(typeof(Spt)),packet_bytes=Marshal.SizeOf(typeof(Packet)),
                 data_buffer_offset=Marshal.OffsetOf(typeof(Spt),"DataBuffer").ToInt32(),

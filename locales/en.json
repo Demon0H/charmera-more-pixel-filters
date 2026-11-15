@@ -84,5 +84,16 @@
   "\n未完成：": "\nNot completed: ",
   "刷写可能导致相机变砖或数据丢失，后果由你自行承担，本项目及作者不负责。": "Flashing may brick the camera or cause data loss. You accept these risks; the project and authors are not responsible.",
   "输入小写 yes 继续，其他输入取消：": "Type lowercase yes to continue; anything else cancels: ",
-  "已取消，未准备新的升级文件。": "Cancelled. No new upgrade file was staged."
+  "已取消，未准备新的升级文件。": "Cancelled. No new upgrade file was staged.",
+  "正在下载并校验备用恢复固件…": "Downloading and verifying the recovery firmware...",
+  "备用恢复固件已保存：": "Recovery firmware saved: ",
+  "备用固件保留调试桥、没有新增滤镜，不是纯原厂固件；仅在 SD 升级入口仍可启动时用于恢复。": "Recovery firmware retains the debug bridge, has no added filters, and is not unmodified stock firmware. Recovery requires a working SD updater.",
+  "下载的备用固件校验失败，未准备升级文件。": "Recovery download verification failed. No upgrade file was staged.",
+  "下载文件位置错误": "Invalid download destination",
+  "仅适用于 KODAK CHARMERA。不会读取或备份刷前固件；USB 标识不能确认硬件批次兼容。": "KODAK CHARMERA only. Pre-flash firmware is not read or backed up; the USB identity cannot establish hardware revision compatibility.",
+  "恢复公共备用固件（保留调试桥，无新增滤镜）": "Restore the shared recovery firmware (debug bridge retained, no added filters)",
+  "未完成的升级记录与相机盘符不匹配": "Pending upgrade record does not match the camera volume",
+  "未开放固件读取；升级后无法验证，请保留恢复包和升级记录。": "Firmware reads are unavailable after upgrading. Keep the recovery package and upgrade record.",
+  "安装前下载备用恢复固件；恢复优先使用已有本机备份。": "Download recovery firmware before installing; restore prefers an existing local backup.",
+  "\n0 退出\n1 一键安装 / 更新\n2 下载备用恢复固件\n3 恢复固件": "\n0 Exit\n1 Install / update\n2 Download recovery firmware\n3 Restore firmware"
 }

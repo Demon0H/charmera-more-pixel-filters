@@ -14,21 +14,21 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## Downloads
 
-[PowerShell installer](dist/2026.11.14.2/more-pixel-filters.ps1) · [Modified firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Firmware checksums](firmware/modified/SHA256SUMS)
+[PowerShell installer](dist/2026.11.15.1/more-pixel-filters.ps1) · [Modified firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Recovery firmware](firmware/recovery/README.md)
 
-Only modified firmware is distributed. Stock firmware and personal backups are not published.
+The shared recovery firmware retains the debug bridge and has no added filters. **It is not unmodified stock firmware.**
 
 ## Usage
 
 ```text
 0 Exit
-1 Install (automatic backup)
-2 Back up current firmware
-3 Restore first backup
+1 Install / update
+2 Download recovery firmware
+3 Restore firmware
 L Switch language
 ```
 
-Insert the SD card, connect USB, and select `1`. Read the risk notice and type `yes` to continue, then follow the upgrade and reconnect prompts. Do not disconnect power or remove the card during upgrading.
+Insert the SD card, connect USB, and select `1`. The tool downloads and verifies recovery firmware first. Type `yes` to stage the SD upgrade, then follow the upgrade and reconnect prompts. **Stock cameras do not need a preinstalled debug bridge; no pre-flash firmware backup is made.** Do not interrupt power or remove the card during upgrading.
 
 ## Filters
 
@@ -40,11 +40,11 @@ Insert the SD card, connect USB, and select `1`. Read the risk notice and type `
 
 All six examples use [the same AI-generated source](assets/demo/source-generated.png) and the actual filter kernels. They are not camera photographs.
 
-## Compatibility and backups
+## Compatibility and recovery
 
-- Windows only; requires tested firmware with an existing debug bridge. Not a universal camera flasher.
-- Local backups: `%LOCALAPPDATA%\CharmeraStudio`. Restore uses the first valid backup, which may not be factory firmware.
-- The RAM flash fix passed hardware tests; the permanent package's cold boot remains unverified.
+- Windows and KODAK CHARMERA only. Pre-flash checks cover the USB identity and upgrade package, not a full source firmware read or every hardware revision. The direct stock installation flow passed offline tests; hardware testing on an untouched stock camera is pending.
+- Recovery downloads: `%LOCALAPPDATA%\CharmeraStudio\recovery`. Option `3` prefers an existing local backup; otherwise it uses the shared recovery image, which cannot reproduce a camera's unknown original firmware.
+- Recovery requires a working SD updater; it cannot guarantee recovery from every brick. After upgrading, two full firmware reads must match each other and a known target hash before the tool removes its upgrade file.
 
 ## Star History
 

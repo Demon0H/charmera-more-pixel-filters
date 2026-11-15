@@ -1,0 +1,86 @@
+{
+  "name": "更多像素滤镜",
+  "version": "2026.11.15.1",
+  "script_sha256": "8b885cc098e0e21d32ce0e35456a721c5cc5d3e33f4a93d73f6cde8eec522e91",
+  "script_bytes": 1324737,
+  "firmware": {
+    "id": "permanent-flashfix-20261113",
+    "name": "更多像素滤镜 · H 400×300 / L 200×150",
+    "filename": "JH_5408202611130001_0F14583C.bin",
+    "from_sha256": "a1f8d42ff8bdf7052986fdfad47f05bffe243b70b20c5317c3d72cf02a4b246c",
+    "from_sha256s": [
+      "a1f8d42ff8bdf7052986fdfad47f05bffe243b70b20c5317c3d72cf02a4b246c",
+      "4144c693a4f88c6f55b17d42defa026c1734762e0327115ae556cac630b14fec",
+      "2bee9d5779bef93a958e7f1c5f489bbce4659fee4251521e337a2fcc58ebdc19",
+      "af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9",
+      "360fe6ec956ad8cb8a01ebf8d7c409d37472c1967b9e3980e8a87538a30c988b",
+      "1b3262346a9db088a4f76153f419cc98c1590208833ebab60516aa4de9fb17d6",
+      "5ce72d5716a89afa568952694fad5129f060b0261c85fed0f416debcfc45cae0",
+      "da09b40c5b0e61faf938b5163b863ac8ec92cbb8da5832d950df9da11db25373"
+    ],
+    "to_sha256": "5c30cc86dd7653cb4c59438e3660b81b97c5c7d45fdc46e3e943c1bb52293523",
+    "file_sha256": "23704722a192371387c69ce5317ab6c28177316e129b317d88db7b3438a95053",
+    "ram_flash_test_user_confirmed": true,
+    "cold_boot_verified": false
+  },
+  "dependencies": [
+    "Windows PowerShell 5.1",
+    "Windows .NET Framework"
+  ],
+  "online_target_configured": true,
+  "published": true,
+  "firmware_cold_boot_verified": false,
+  "default_language": "system-ui",
+  "languages": [
+    "en",
+    "zh-CN"
+  ],
+  "platforms": [
+    "windows"
+  ],
+  "modified_firmware_download": "firmware/modified/JH_5408202611130001_0F14583C.bin",
+  "fallback_language": "en",
+  "script": "more-pixel-filters.ps1",
+  "entry_point": "PowerShell",
+  "previous_cmd_sha256": "2ce7ece51c5079844370f4fa4887fb3641da3d014d4a33cdbd4c2eb4485de970",
+  "verified_variants": {
+    "af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9": [
+      "360fe6ec956ad8cb8a01ebf8d7c409d37472c1967b9e3980e8a87538a30c988b"
+    ],
+    "5c30cc86dd7653cb4c59438e3660b81b97c5c7d45fdc46e3e943c1bb52293523": [
+      "3c2f650ec431216715bfb937f3503ab8cba9654cdfab0c9d03fdc2114e244bfd"
+    ],
+    "2bee9d5779bef93a958e7f1c5f489bbce4659fee4251521e337a2fcc58ebdc19": [
+      "1b3262346a9db088a4f76153f419cc98c1590208833ebab60516aa4de9fb17d6"
+    ],
+    "4144c693a4f88c6f55b17d42defa026c1734762e0327115ae556cac630b14fec": [
+      "5ce72d5716a89afa568952694fad5129f060b0261c85fed0f416debcfc45cae0"
+    ],
+    "a1f8d42ff8bdf7052986fdfad47f05bffe243b70b20c5317c3d72cf02a4b246c": [
+      "da09b40c5b0e61faf938b5163b863ac8ec92cbb8da5832d950df9da11db25373"
+    ]
+  },
+  "explicit_yes_before_staging": true,
+  "preinstalled_bridge_required": false,
+  "pre_flash_backup": false,
+  "automatic_verified_recovery_download": true,
+  "pre_flash_checks": [
+    "USB INQUIRY identity",
+    "package SHA256, header, size, sum, timestamp"
+  ],
+  "pre_flash_source_sha256_check": false,
+  "untouched_factory_hardware_tested": false,
+  "post_flash_verification": "two full reads and known target SHA256",
+  "shared_recovery": {
+    "filename": "JH_5408202505201029_0F065D54.bin",
+    "bytes": 1966080,
+    "file_sha256": "af8d0870607bc681ac1f5e858bb827a96255db41bbe9afb3578af33cf6e5cc0d",
+    "full_flash_sha256": "af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9",
+    "source": "two matching physical post-bridge Flash readbacks",
+    "two_reads_identical": true,
+    "debug_bridge": true,
+    "added_pixel_filters": false,
+    "unmodified_factory_firmware": false,
+    "updater_must_still_boot": true
+  }
+}

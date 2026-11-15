@@ -7,9 +7,9 @@ function Get-VerifiedHash([string]$Path) {
     finally { $Hasher.Dispose(); $Stream.Dispose() }
 }
 $Repository = 'Demon0H/charmera-more-pixel-filters'
-$ExpectedHash = 'e3a9e6e8d91f9d63b1273903d9ea3c6773cda2c68a8e7df7732cc9cbf6917038'
+$ExpectedHash = '8b885cc098e0e21d32ce0e35456a721c5cc5d3e33f4a93d73f6cde8eec522e91'
 if ($Repository -eq 'OWNER/REPO') { throw 'This package has not been published: configure the GitHub repository first.' }
-$Uri = 'https://raw.githubusercontent.com/' + $Repository + '/main/dist/2026.11.14.2/more-pixel-filters.ps1'
+$Uri = 'https://raw.githubusercontent.com/' + $Repository + '/main/dist/2026.11.15.1/more-pixel-filters.ps1'
 $Cache = Join-Path $env:LOCALAPPDATA ('MorePixelFilters\downloads\' + $ExpectedHash)
 [IO.Directory]::CreateDirectory($Cache) | Out-Null
 $Target = Join-Path $Cache 'more-pixel-filters.ps1'

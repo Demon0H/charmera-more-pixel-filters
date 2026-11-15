@@ -9,6 +9,7 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Threading;
+using System.Net;
 using System.Web.Script.Serialization;
 using Microsoft.Win32.SafeHandles;
 
@@ -113,11 +114,34 @@ public static class I18n {
         English["刷写可能导致相机变砖或数据丢失，后果由你自行承担，本项目及作者不负责。"]="Flashing may brick the camera or cause data loss. You accept these risks; the project and authors are not responsible.";
         English["输入小写 yes 继续，其他输入取消："]="Type lowercase yes to continue; anything else cancels: ";
         English["已取消，未准备新的升级文件。"]="Cancelled. No new upgrade file was staged.";
+        English["正在下载并校验备用恢复固件…"]="Downloading and verifying the recovery firmware...";
+        English["备用恢复固件已保存："]="Recovery firmware saved: ";
+        English["备用固件保留调试桥、没有新增滤镜，不是纯原厂固件；仅在 SD 升级入口仍可启动时用于恢复。"]="Recovery firmware retains the debug bridge, has no added filters, and is not unmodified stock firmware. Recovery requires a working SD updater.";
+        English["下载的备用固件校验失败，未准备升级文件。"]="Recovery download verification failed. No upgrade file was staged.";
+        English["下载文件位置错误"]="Invalid download destination";
+        English["仅适用于 KODAK CHARMERA。不会读取或备份刷前固件；USB 标识不能确认硬件批次兼容。"]="KODAK CHARMERA only. Pre-flash firmware is not read or backed up; the USB identity cannot establish hardware revision compatibility.";
+        English["恢复公共备用固件（保留调试桥，无新增滤镜）"]="Restore the shared recovery firmware (debug bridge retained, no added filters)";
+        English["未完成的升级记录与相机盘符不匹配"]="Pending upgrade record does not match the camera volume";
+        English["未开放固件读取；升级后无法验证，请保留恢复包和升级记录。"]="Firmware reads are unavailable after upgrading. Keep the recovery package and upgrade record.";
+        English["安装前下载备用恢复固件；恢复优先使用已有本机备份。"]="Download recovery firmware before installing; restore prefers an existing local backup.";
+        English["\n0 退出\n1 一键安装 / 更新\n2 下载备用恢复固件\n3 恢复固件"]="\n0 Exit\n1 Install / update\n2 Download recovery firmware\n3 Restore firmware";
     }
     public static string T(string key) { return Zh?key:English[key]; }
 }
 
 public interface ITransport : IDisposable { byte[] Command(byte[] cdb, int size, byte[] incoming); }
+
+public sealed class UsbCommandException : InvalidOperationException {
+    public readonly int Win32Error,ScsiStatus,ExpectedLength,ActualLength;
+    public readonly byte[] Cdb,Sense;
+    public UsbCommandException(byte[] cdb,int error,int status,int expected,int actual,byte[] sense)
+        : base(String.Format(I18n.T("USB 命令失败：Win32={0}，SCSI={1}，长度={2}"),error,status,actual)+
+            " [CDB="+Util.Hex(cdb)+", expected="+expected+", sense="+Util.Hex(sense??new byte[0])+"]") {
+        Cdb=(byte[])cdb.Clone();Sense=sense==null?new byte[0]:(byte[])sense.Clone();
+        Win32Error=error;ScsiStatus=status;ExpectedLength=expected;ActualLength=actual;
+    }
+    public bool ReadRejected { get { return Win32Error==0 && ScsiStatus==2 && ActualLength==0 && Cdb.Length==16 && Cdb[0]==0xfd && Cdb[1]==0x28; } }
+}
 
 [StructLayout(LayoutKind.Sequential)]
 public struct Spt {
@@ -161,8 +185,8 @@ public sealed class NativeTransport : ITransport {
             Packet output=input;uint returned;uint bytes=(uint)Marshal.SizeOf(typeof(Packet));
             bool ok=DeviceIoControl(handle,0x4d014,ref input,bytes,ref output,bytes,out returned,IntPtr.Zero);
             int error=ok?0:Marshal.GetLastWin32Error();
-            Util.Require(ok && output.spt.ScsiStatus==0 && output.spt.DataTransferLength==size,
-                String.Format(I18n.T("USB 命令失败：Win32={0}，SCSI={1}，长度={2}"),error,output.spt.ScsiStatus,output.spt.DataTransferLength));
+            if(!ok || output.spt.ScsiStatus!=0 || output.spt.DataTransferLength!=size)
+                throw new UsbCommandException(cdb,error,output.spt.ScsiStatus,size,(int)output.spt.DataTransferLength,output.sense);
             return buffer;
         } finally { pin.Free(); }
     }
@@ -264,6 +288,7 @@ public sealed class BackupRecord {
 public sealed class Pending {
     public string drive,backup_directory,filename;
     public Package package;
+    public bool source_unverified;
 }
 public sealed class Layout {
     public uint arena,helper,buf,meta;
@@ -281,11 +306,15 @@ public sealed class App {
     public Func<string,BackupRecord> ReadBackup;
     public Func<string,string> Wait;
     public Func<bool> ConfirmUpgrade;
+    public Func<string,byte[]> Download;
+    public Func<Package> GetRecovery;
     public App(string source,string data) {
         bundle=json.Deserialize<Bundle>(source);Data=Path.GetFullPath(data);image=Convert.FromBase64String(bundle.image);
         Validate(bundle.package);
         Open=(drive,bridge)=>new Session(new NativeTransport(drive),bridge);
         Find=Detect;ReadBackup=Backup;Wait=Reconnect;ConfirmUpgrade=ConfirmFlash;
+        Download=url=> { ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;using(var client=new WebClient())return client.DownloadData(url); };
+        GetRecovery=DownloadRecovery;
     }
     public static string Inflate(string encoded) {
         using(var m=new MemoryStream(Convert.FromBase64String(encoded)))
@@ -463,8 +492,41 @@ public sealed class App {
         Package p=new Package { id="restore-original",name=I18n.T("恢复首次备份固件"),filename=name,source_path=path,from_sha256=current.sha256,
             to_sha256=original.sha256,file_sha256=Util.Hash(raw) };Validate(p);return p;
     }
+    public static Package SharedRecovery() {
+        return new Package { id="shared-bridge-recovery",name=I18n.T("恢复公共备用固件（保留调试桥，无新增滤镜）"),
+            filename="JH_5408202505201029_0F065D54.bin",
+            file_sha256="af8d0870607bc681ac1f5e858bb827a96255db41bbe9afb3578af33cf6e5cc0d",
+            to_sha256="af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9" };
+    }
+    public Package DownloadVerified(Package p,string url) {
+        string dir=Path.Combine(Data,"recovery");Directory.CreateDirectory(dir);
+        Util.Require(Path.GetFileName(p.filename)==p.filename && System.Text.RegularExpressions.Regex.IsMatch(p.filename??"",@"^JH_5408\d{12}_[0-9A-F]{8}\.bin$"),I18n.T("下载文件位置错误"));
+        string path=Path.Combine(dir,p.filename);p.source_path=path;
+        if(File.Exists(path)) { Validate(p);return p; }
+        byte[] raw=Download(url);
+        Util.Require(raw!=null && raw.Length==0x1e0000 && Util.Hash(raw)==p.file_sha256,I18n.T("下载的备用固件校验失败，未准备升级文件。"));
+        // Validate through a temporary file in the recovery directory before publishing it locally.
+        string checkDir=Path.Combine(dir,Guid.NewGuid().ToString("N"));Directory.CreateDirectory(checkDir);
+        string checkPath=Path.Combine(checkDir,p.filename);
+        try {
+            Util.SaveNew(checkPath,raw);p.source_path=checkPath;Validate(p);
+            File.Move(checkPath,path);p.source_path=path;Validate(p);return p;
+        } finally {
+            p.source_path=path;
+            if(File.Exists(checkPath))File.Delete(checkPath);
+            Directory.Delete(checkDir);
+        }
+    }
+    public Package DownloadRecovery() {
+        Console.WriteLine(I18n.T("正在下载并校验备用恢复固件…"));Package p=SharedRecovery();
+        p=DownloadVerified(p,"https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/firmware/recovery/"+p.filename);
+        Console.WriteLine(I18n.T("备用恢复固件已保存：")+p.source_path);return p;
+    }
     public string StageFiles(string drive,Package p,string current) {
-        byte[] raw=Validate(p);Util.Require(Sources(p).Contains(current),I18n.T("当前固件与升级包不匹配"));string root=Util.Root(drive);
+        Util.Require(Sources(p).Contains(current),I18n.T("当前固件与升级包不匹配"));return CopyUpgrade(drive,p);
+    }
+    string CopyUpgrade(string drive,Package p) {
+        byte[] raw=Validate(p);string root=Util.Root(drive);
         Util.Require(Directory.GetFiles(root,"JH_*.bin").Length==0,I18n.T("SD 根目录已有升级文件，请先处理"));
         string target=Path.Combine(root,p.filename),temp=Path.Combine(root,"charmera-upgrade.tmp");
         bool created=false;
@@ -509,36 +571,69 @@ public sealed class App {
         if(String.Equals((Console.ReadLine()??"").Trim(),"yes",StringComparison.Ordinal))return true;
         Console.WriteLine(I18n.T("已取消，未准备新的升级文件。"));return false;
     }
+    bool CanReadPending(string drive) {
+        try { using(var r=Open(drive,true))CheckBridge(r);return true; }
+        catch(UsbCommandException e) { if(e.ReadRejected)return false;throw; }
+    }
+    BackupRecord VerifyUpgrade(string drive) {
+        try { BackupRecord record=ReadBackup(drive);VerifyPair(record.directory,record);return Complete(drive,record); }
+        catch(UsbCommandException e) {
+            if(e.ReadRejected)throw new InvalidOperationException(I18n.T("未开放固件读取；升级后无法验证，请保留恢复包和升级记录。"),e);
+            throw;
+        }
+    }
     public void RunAction(string action) {
-        Util.Require(action=="install"||action=="backup"||action=="restore",I18n.T("未知操作"));Directory.CreateDirectory(Data);
-        Console.WriteLine(I18n.T("请先插入 SD 卡并连接 USB。"));string drive=Find();Console.WriteLine(I18n.T("已连接相机，正在双份备份…"));
-        BackupRecord record=ReadBackup(drive),original=Remember(record);Console.WriteLine(I18n.T("备份已保存：")+record.directory);
-        if(action=="backup") { Console.WriteLine(I18n.T("备份完成，首次备份已保留：")+original.directory);return; }
-        Package package=action=="restore"?Recovery(record):bundle.package;Validate(package);Console.WriteLine(I18n.T("目标：")+(package.id=="restore-original"?package.name:"More Pixel Filters | H 400x300 / L 200x150"));
+        Util.Require(action=="install"||action=="download"||action=="restore",I18n.T("未知操作"));Directory.CreateDirectory(Data);
+        Package spare=GetRecovery();
+        if(action=="download") { Console.WriteLine(I18n.T("备用固件保留调试桥、没有新增滤镜，不是纯原厂固件；仅在 SD 升级入口仍可启动时用于恢复。"));return; }
+        Console.WriteLine(I18n.T("请先插入 SD 卡并连接 USB。"));string drive=Find();
+        // INQUIRY is the only pre-install USB prerequisite. Stock cameras reject FD28 reads.
+        using(var r=Open(drive,false)) {}
+        Package package=bundle.package;
+        if(action=="restore")package=File.Exists(Path.Combine(Data,"original-firmware","record.json"))?
+            Recovery(new BackupRecord { sha256=bundle.package.to_sha256 }):spare;
+        Validate(package);Console.WriteLine(I18n.T("目标：")+(action=="restore"?package.name:"More Pixel Filters | H 400x300 / L 200x150"));
         if(File.Exists(PendingPath)) {
             Pending pending=ReadJson<Pending>(PendingPath);
-            if(Targets(pending.package).Contains(record.sha256)) { record=Complete(drive,record);Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。")); }
-            else if(package.to_sha256==pending.package.to_sha256) { if(!ConfirmUpgrade()) { Cancel(drive);return; } drive=Wait(drive);record=Complete(drive,ReadBackup(drive));Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。")); }
-            else { Cancel(drive);Console.WriteLine(I18n.T("已撤回此前尚未执行的升级文件。")); }
+            Util.Require(pending.drive==null || pending.drive==drive,I18n.T("未完成的升级记录与相机盘符不匹配"));
+            Validate(pending.package);OwnedFile(drive,pending);
+            if(CanReadPending(drive)) {
+                BackupRecord record=ReadBackup(drive);VerifyPair(record.directory,record);
+                if(Targets(pending.package).Contains(record.sha256)) {
+                    Complete(drive,record);Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。"));
+                    if(package.to_sha256==pending.package.to_sha256)return;
+                }
+            }
+            if(File.Exists(PendingPath) && package.to_sha256!=pending.package.to_sha256) {
+                Cancel(drive);Console.WriteLine(I18n.T("已撤回此前尚未执行的升级文件。"));
+            }
         }
-        if(Targets(package).Contains(record.sha256)) { Console.WriteLine(I18n.T("已安装此版本，无需重复升级。"));return; }
-        if(action=="restore")package=Recovery(record);
-        Util.Require(Sources(package).Contains(record.sha256),I18n.T("当前固件与升级包不匹配"));
-        if(!ConfirmUpgrade())return;
-        Stage(drive,package,record);Console.WriteLine(I18n.T("升级文件已准备并读回校验。"));
-        drive=Wait(drive);Console.WriteLine(I18n.T("已重新连接，正在验证实际固件…"));Complete(drive,ReadBackup(drive));
+        Console.WriteLine(I18n.T("仅适用于 KODAK CHARMERA。不会读取或备份刷前固件；USB 标识不能确认硬件批次兼容。"));
+        if(action=="restore" && package.id=="shared-bridge-recovery")Console.WriteLine(I18n.T("备用固件保留调试桥、没有新增滤镜，不是纯原厂固件；仅在 SD 升级入口仍可启动时用于恢复。"));
+        if(!ConfirmUpgrade()) { if(File.Exists(PendingPath))Cancel(drive);return; }
+        // Recheck the USB identity after consent, without depending on a debug bridge.
+        using(var r=Open(drive,false)) {}
+        if(!File.Exists(PendingPath)) {
+            string target=CopyUpgrade(drive,package);
+            SaveJson(PendingPath,new Pending { drive=drive,package=package,filename=Path.GetFileName(target),source_unverified=true });
+        } else {
+            string target=OwnedFile(drive,ReadJson<Pending>(PendingPath));
+            if(!File.Exists(target))CopyUpgrade(drive,package);
+        }
+        Console.WriteLine(I18n.T("升级文件已准备并读回校验。"));
+        drive=Wait(drive);Console.WriteLine(I18n.T("已重新连接，正在验证实际固件…"));VerifyUpgrade(drive);
         Console.WriteLine(action=="restore"?I18n.T("恢复成功，实际固件一致，升级文件已清理。"):I18n.T("升级成功，实际固件一致，升级文件已清理。"));
     }
     public void Menu() {
-        Console.WriteLine(I18n.T("更多像素滤镜 · CHARMERA"));Console.WriteLine(I18n.T("备份保存当前完整固件；恢复使用首次备份。"));
+        Console.WriteLine(I18n.T("更多像素滤镜 · CHARMERA"));Console.WriteLine(I18n.T("安装前下载备用恢复固件；恢复优先使用已有本机备份。"));
         while(true) {
-            Console.WriteLine(I18n.T("\n0 退出\n1 一键安装（自动备份）\n2 备份原固件\n3 恢复原固件"));
+            Console.WriteLine(I18n.T("\n0 退出\n1 一键安装 / 更新\n2 下载备用恢复固件\n3 恢复固件"));
             Console.WriteLine("L Language / \u8bed\u8a00");
             Console.Write(I18n.T("请选择 [0-3]："));
             string choice=Console.ReadLine();if(choice==null||choice.Trim()=="0")return;choice=choice.Trim();
             if(choice.Equals("L",StringComparison.OrdinalIgnoreCase)) { I18n.Zh=!I18n.Zh;continue; }
             if(choice!="1"&&choice!="2"&&choice!="3") { Console.WriteLine(I18n.T("请输入 0、1、2 或 3。"));continue; }
-            try { RunAction(choice=="1"?"install":choice=="2"?"backup":"restore"); }
+            try { RunAction(choice=="1"?"install":choice=="2"?"download":"restore"); }
             catch(Exception e) {
                 Directory.CreateDirectory(Data);File.WriteAllText(Path.Combine(Data,"last-error.txt"),e.ToString(),new UTF8Encoding(false));
                 Console.WriteLine(I18n.T("\n未完成：")+e.Message);

@@ -14,21 +14,21 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## 下载
 
-[安装工具.ps1](dist/2026.11.14.2/more-pixel-filters.ps1) · [改版固件.bin](firmware/modified/JH_5408202611130001_0F14583C.bin) · [固件校验值](firmware/modified/SHA256SUMS)
+[安装工具.ps1](dist/2026.11.15.1/more-pixel-filters.ps1) · [改版固件.bin](firmware/modified/JH_5408202611130001_0F14583C.bin) · [备用恢复固件](firmware/recovery/README.md)
 
-只提供改版固件，不发布原版固件和个人备份。
+备用恢复固件保留调试桥，没有新增滤镜，**不是纯原厂固件**。
 
 ## 使用
 
 ```text
 0 退出
-1 一键安装（自动备份）
-2 备份当前固件
-3 恢复首次备份
+1 一键安装 / 更新
+2 下载备用恢复固件
+3 恢复固件
 L 切换语言
 ```
 
-插好 SD 卡并连接 USB，选择 `1`，阅读风险提示并输入 `yes` 继续，按提示完成升级并接回电脑验证。升级期间不要断电或拔卡。
+插好 SD 卡并连接 USB，选择 `1`。工具先下载并校验备用恢复固件；输入 `yes` 后准备 SD 升级文件，按提示完成升级并接回电脑验证。**原厂机无需提前刷调试桥，也不进行刷前固件备份。**升级期间不要断电或拔卡。
 
 ## 滤镜效果
 
@@ -40,11 +40,11 @@ L 切换语言
 
 六张效果使用[同一张 AI 原图](assets/demo/source-generated.png)，由实际滤镜内核处理，非相机实拍。
 
-## 兼容与备份
+## 兼容与恢复
 
-- 仅支持 Windows 和已验证、已有调试桥的相机固件，不是通用刷机工具。
-- 备份保存在 `%LOCALAPPDATA%\CharmeraStudio`；恢复的是首次有效备份，不保证是出厂固件。
-- 闪光修复临时版已实测；当前永久包的冷启动仍待验证。
+- 仅适用于 Windows、KODAK CHARMERA。刷前核对 USB 标识和升级包；不读取原机完整固件，不能确认所有硬件批次兼容。原厂直装流程已离线验证，未刷桥真机仍待实测。
+- 备用固件保存在 `%LOCALAPPDATA%\CharmeraStudio\recovery`。`3` 优先恢复已有本机备份；没有时使用公共备用固件，不能还原该机未知的出厂固件。
+- 恢复要求 SD 升级入口仍能启动，不能保证救活所有砖机。升级后读取两次完整固件并核对已知目标哈希，验证成功才清理升级文件。
 
 ## Star History
 
