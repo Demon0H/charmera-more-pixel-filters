@@ -32,6 +32,16 @@ def main():
                     two_reads_identical=True, debug_bridge=True, added_pixel_filters=False,
                     unmodified_factory_firmware=False, updater_must_still_boot=True)
     (out / 'manifest.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+    bridge_dir = ROOT / 'firmware/bridge'
+    bridge_dir.mkdir(parents=True, exist_ok=True)
+    bridge_name = 'JH_5408202611020010_0F065D54.bin'
+    assert raw[0x218c4:0x218d0] == b'202505201029' and sum(raw) & 0xffffffff == 0x0f065d54
+    (bridge_dir / bridge_name).write_bytes(raw)
+    (bridge_dir / 'SHA256SUMS').write_text(f'{digest}  {bridge_name}\n', encoding='ascii')
+    bridge = dict(metadata, filename=bridge_name, role='initial USB debug bridge',
+                  filename_timestamp='202611020010', embedded_timestamp=stamp,
+                  timestamp_mismatch_intentional=True, remove_after_verified_bridge_backup=True)
+    (bridge_dir / 'manifest.json').write_text(json.dumps(bridge, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(metadata, indent=2))
 
 

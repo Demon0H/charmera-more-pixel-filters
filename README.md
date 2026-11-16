@@ -14,7 +14,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## 下载
 
-[安装工具.ps1](dist/2026.11.15.1/more-pixel-filters.ps1) · [改版固件.bin](firmware/modified/JH_5408202611130001_0F14583C.bin) · [备用恢复固件](firmware/recovery/README.md)
+[安装工具.ps1](dist/2026.11.15.2/more-pixel-filters.ps1) · [初始调试桥](firmware/bridge/README.md) · [改版固件.bin](firmware/modified/JH_5408202611130001_0F14583C.bin) · [备用恢复固件](firmware/recovery/README.md)
 
 备用恢复固件保留调试桥，没有新增滤镜，**不是纯原厂固件**。
 
@@ -22,13 +22,19 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ```text
 0 退出
-1 一键安装 / 更新
+1 一键安装（刷桥 → 备份 → 滤镜）
 2 下载备用恢复固件
 3 恢复固件
 L 切换语言
 ```
 
-插好 SD 卡并连接 USB，选择 `1`。工具先下载并校验备用恢复固件；输入 `yes` 后准备 SD 升级文件，按提示完成升级并接回电脑验证。**原厂机无需提前刷调试桥，也不进行刷前固件备份。**升级期间不要断电或拔卡。
+插好 SD 卡并连接 USB，选择 `1`：
+
+1. 没有调试桥时，输入 `yes`，按提示先刷桥；已有可用调试桥则跳过。
+2. 刷桥到 100% 后按工具提示接回 USB。工具读取两次完整固件，校验并保留备份，然后删除桥升级文件。
+3. 再输入一次 `yes`，刷入像素滤镜版；接回电脑验证后清理升级文件。
+
+升级期间不要断电或拔卡。手动刷桥步骤见[这里](firmware/bridge/README.md)，两个升级文件不要同时放卡里。
 
 ## 滤镜效果
 
@@ -42,8 +48,9 @@ L 切换语言
 
 ## 兼容与恢复
 
-- 仅适用于 Windows、KODAK CHARMERA。刷前核对 USB 标识和升级包；不读取原机完整固件，不能确认所有硬件批次兼容。原厂直装流程已离线验证，未刷桥真机仍待实测。
-- 备用固件保存在 `%LOCALAPPDATA%\CharmeraStudio\recovery`。`3` 优先恢复已有本机备份；没有时使用公共备用固件，不能还原该机未知的出厂固件。
+- 仅适用于 Windows、KODAK CHARMERA。流程为刷桥 → 备份 → 刷滤镜；其他硬件批次兼容性未确认。已有调试桥时先备份再更新。
+- **首次刷桥前无法备份原厂固件。保存的是刷桥后的固件，不是纯原厂备份。**备份不一致或版本不匹配时，不会继续刷滤镜。
+- 备份：`%LOCALAPPDATA%\CharmeraStudio\backups`；首次保留：`original-firmware`；备用下载：`recovery`。`3` 优先恢复已有本机备份，没有时使用公共备用固件。
 - 恢复要求 SD 升级入口仍能启动，不能保证救活所有砖机。升级后读取两次完整固件并核对已知目标哈希，验证成功才清理升级文件。
 
 ## Star History

@@ -125,6 +125,17 @@ public static class I18n {
         English["未开放固件读取；升级后无法验证，请保留恢复包和升级记录。"]="Firmware reads are unavailable after upgrading. Keep the recovery package and upgrade record.";
         English["安装前下载备用恢复固件；恢复优先使用已有本机备份。"]="Download recovery firmware before installing; restore prefers an existing local backup.";
         English["\n0 退出\n1 一键安装 / 更新\n2 下载备用恢复固件\n3 恢复固件"]="\n0 Exit\n1 Install / update\n2 Download recovery firmware\n3 Restore firmware";
+        English["安装顺序：调试桥 → 双份备份 → 像素滤镜。"]="Installation order: debug bridge -> double backup -> pixel filters.";
+        English["\n0 退出\n1 一键安装（刷桥 → 备份 → 滤镜）\n2 下载备用恢复固件\n3 恢复固件"]="\n0 Exit\n1 Install (bridge -> backup -> filters)\n2 Download recovery firmware\n3 Restore firmware";
+        English["首次刷桥会覆盖现有固件，目前无法备份刷桥前的原厂固件。仅适用于 KODAK CHARMERA，不能保证所有硬件批次兼容。"]="The first bridge flash overwrites the existing firmware. Pre-bridge stock firmware cannot currently be backed up. KODAK CHARMERA only; compatibility with every hardware revision is not guaranteed.";
+        English["正在下载并校验初始调试桥…"]="Downloading and verifying the initial debug bridge...";
+        English["初始 USB 调试桥（无新增滤镜）"]="Initial USB debug bridge (no added filters)";
+        English["调试桥未生效，已停止；不会继续刷入滤镜。"]="The debug bridge is not active. Stopped without staging the filter firmware.";
+        English["刷桥后的双份备份已校验并保留；这不是刷桥前的原厂备份。"]="Two matching post-bridge backups have been verified and preserved. They are not a backup of the pre-bridge stock firmware.";
+        English["刷桥到 100% 后：关机取卡 → 不插卡开机等待 5 秒 → 保持开机插回 SD 卡 → 接回 USB，中途不要再关机。"]="After the bridge upgrade reaches 100%: power off and remove the card -> power on without a card and wait 5 seconds -> insert the card while the camera stays on -> reconnect USB without powering off again.";
+        English["首次桥文件会再次触发升级；请按上述顺序接回，让工具验证备份后删除它。"]="The initial bridge file would trigger another upgrade. Reconnect in the order above so the tool can verify the backup and remove it.";
+        English["请选择的操作需要先完成调试桥安装和备份。"]="Complete debug bridge installation and backup before continuing.";
+        English["升级期间不要断电或拔卡。"]="Do not interrupt power or remove the card during the upgrade.";
     }
     public static string T(string key) { return Zh?key:English[key]; }
 }
@@ -305,9 +316,11 @@ public sealed class App {
     public Func<string> Find;
     public Func<string,BackupRecord> ReadBackup;
     public Func<string,string> Wait;
+    public Func<string,string> WaitBridge;
     public Func<bool> ConfirmUpgrade;
     public Func<string,byte[]> Download;
     public Func<Package> GetRecovery;
+    public Func<Package> GetBridge;
     public App(string source,string data) {
         bundle=json.Deserialize<Bundle>(source);Data=Path.GetFullPath(data);image=Convert.FromBase64String(bundle.image);
         Validate(bundle.package);
@@ -315,6 +328,7 @@ public sealed class App {
         Find=Detect;ReadBackup=Backup;Wait=Reconnect;ConfirmUpgrade=ConfirmFlash;
         Download=url=> { ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;using(var client=new WebClient())return client.DownloadData(url); };
         GetRecovery=DownloadRecovery;
+        GetBridge=DownloadBridge;WaitBridge=ReconnectBridge;
     }
     public static string Inflate(string encoded) {
         using(var m=new MemoryStream(Convert.FromBase64String(encoded)))
@@ -344,7 +358,12 @@ public sealed class App {
         byte[] full=new byte[0x200000];Array.Copy(raw,full,raw.Length);for(int i=raw.Length;i<full.Length;i++)full[i]=255;
         Util.Require(Util.Hash(full)==p.to_sha256,I18n.T("升级内容与完整目标固件不匹配"));
         Util.Require(Util.Sum(raw)==Convert.ToUInt32(match.Groups[2].Value,16),I18n.T("升级校验和错误"));
-        Util.Require(Encoding.ASCII.GetString(raw,0x218c4,12)==match.Groups[1].Value,I18n.T("升级时间戳不一致"));
+        string stamp=Encoding.ASCII.GetString(raw,0x218c4,12);
+        // Only the original, byte-pinned bridge uses an external timestamp to avoid a stock-version skip.
+        bool initialBridge=p.id=="usb-debug-bridge-bootstrap" && p.filename=="JH_5408202611020010_0F065D54.bin" &&
+            p.file_sha256=="af8d0870607bc681ac1f5e858bb827a96255db41bbe9afb3578af33cf6e5cc0d" &&
+            p.to_sha256=="af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9" && stamp=="202505201029";
+        Util.Require(stamp==match.Groups[1].Value || initialBridge,I18n.T("升级时间戳不一致"));
         return raw;
     }
     public string Detect() {
@@ -498,6 +517,10 @@ public sealed class App {
             file_sha256="af8d0870607bc681ac1f5e858bb827a96255db41bbe9afb3578af33cf6e5cc0d",
             to_sha256="af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9" };
     }
+    public static Package InitialBridge() {
+        Package p=SharedRecovery();p.id="usb-debug-bridge-bootstrap";
+        p.name=I18n.T("初始 USB 调试桥（无新增滤镜）");p.filename="JH_5408202611020010_0F065D54.bin";return p;
+    }
     public Package DownloadVerified(Package p,string url) {
         string dir=Path.Combine(Data,"recovery");Directory.CreateDirectory(dir);
         Util.Require(Path.GetFileName(p.filename)==p.filename && System.Text.RegularExpressions.Regex.IsMatch(p.filename??"",@"^JH_5408\d{12}_[0-9A-F]{8}\.bin$"),I18n.T("下载文件位置错误"));
@@ -521,6 +544,10 @@ public sealed class App {
         Console.WriteLine(I18n.T("正在下载并校验备用恢复固件…"));Package p=SharedRecovery();
         p=DownloadVerified(p,"https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/firmware/recovery/"+p.filename);
         Console.WriteLine(I18n.T("备用恢复固件已保存：")+p.source_path);return p;
+    }
+    public Package DownloadBridge() {
+        Console.WriteLine(I18n.T("正在下载并校验初始调试桥…"));Package p=InitialBridge();
+        return DownloadVerified(p,"https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/firmware/bridge/"+p.filename);
     }
     public string StageFiles(string drive,Package p,string current) {
         Util.Require(Sources(p).Contains(current),I18n.T("当前固件与升级包不匹配"));return CopyUpgrade(drive,p);
@@ -561,6 +588,16 @@ public sealed class App {
     public string Reconnect(string drive) {
         Console.WriteLine(I18n.T("\n请断开 USB，确认电量充足后关机再开机，等待 Upgrade 到 100%。"));
         Console.WriteLine(I18n.T("升级期间不要断电或拔卡。完成后重新开机并接回 USB，程序会自动继续。"));
+        return WaitConnection(drive);
+    }
+    public string ReconnectBridge(string drive) {
+        Console.WriteLine(I18n.T("\n请断开 USB，确认电量充足后关机再开机，等待 Upgrade 到 100%。"));
+        Console.WriteLine(I18n.T("升级期间不要断电或拔卡。"));
+        Console.WriteLine(I18n.T("刷桥到 100% 后：关机取卡 → 不插卡开机等待 5 秒 → 保持开机插回 SD 卡 → 接回 USB，中途不要再关机。"));
+        Console.WriteLine(I18n.T("首次桥文件会再次触发升级；请按上述顺序接回，让工具验证备份后删除它。"));
+        return WaitConnection(drive);
+    }
+    string WaitConnection(string drive) {
         while(true) { try { using(var r=Open(drive,false)) {} } catch(Win32Exception) { break; } catch(IOException) { break; } catch(InvalidOperationException) { break; }Thread.Sleep(1000); }
         Console.WriteLine(I18n.T("等待相机升级后接回…"));
         while(true) { try { return Find(); } catch(Win32Exception) {} catch(IOException) {} catch(InvalidOperationException) {}Thread.Sleep(1000); }
@@ -571,9 +608,13 @@ public sealed class App {
         if(String.Equals((Console.ReadLine()??"").Trim(),"yes",StringComparison.Ordinal))return true;
         Console.WriteLine(I18n.T("已取消，未准备新的升级文件。"));return false;
     }
-    bool CanReadPending(string drive) {
+    bool CanReadBridge(string drive) {
         try { using(var r=Open(drive,true))CheckBridge(r);return true; }
         catch(UsbCommandException e) { if(e.ReadRejected)return false;throw; }
+    }
+    BackupRecord CheckedBackup(string drive) {
+        Console.WriteLine(I18n.T("已连接相机，正在双份备份…"));BackupRecord record=ReadBackup(drive);
+        VerifyPair(record.directory,record);Console.WriteLine(I18n.T("备份已保存：")+record.directory);return record;
     }
     BackupRecord VerifyUpgrade(string drive) {
         try { BackupRecord record=ReadBackup(drive);VerifyPair(record.directory,record);return Complete(drive,record); }
@@ -587,47 +628,72 @@ public sealed class App {
         Package spare=GetRecovery();
         if(action=="download") { Console.WriteLine(I18n.T("备用固件保留调试桥、没有新增滤镜，不是纯原厂固件；仅在 SD 升级入口仍可启动时用于恢复。"));return; }
         Console.WriteLine(I18n.T("请先插入 SD 卡并连接 USB。"));string drive=Find();
-        // INQUIRY is the only pre-install USB prerequisite. Stock cameras reject FD28 reads.
         using(var r=Open(drive,false)) {}
-        Package package=bundle.package;
-        if(action=="restore")package=File.Exists(Path.Combine(Data,"original-firmware","record.json"))?
-            Recovery(new BackupRecord { sha256=bundle.package.to_sha256 }):spare;
-        Validate(package);Console.WriteLine(I18n.T("目标：")+(action=="restore"?package.name:"More Pixel Filters | H 400x300 / L 200x150"));
+        bool hadOriginal=File.Exists(Path.Combine(Data,"original-firmware","record.json"));
+        bool readable=CanReadBridge(drive);BackupRecord record=null;
+        // A pending bridge is completed and removed before any filter file can be staged.
         if(File.Exists(PendingPath)) {
             Pending pending=ReadJson<Pending>(PendingPath);
             Util.Require(pending.drive==null || pending.drive==drive,I18n.T("未完成的升级记录与相机盘符不匹配"));
             Validate(pending.package);OwnedFile(drive,pending);
-            if(CanReadPending(drive)) {
-                BackupRecord record=ReadBackup(drive);VerifyPair(record.directory,record);
-                if(Targets(pending.package).Contains(record.sha256)) {
-                    Complete(drive,record);Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。"));
-                    if(package.to_sha256==pending.package.to_sha256)return;
+            if(pending.package.id=="usb-debug-bridge-bootstrap") {
+                if(!readable) {
+                    Console.WriteLine(I18n.T("首次刷桥会覆盖现有固件，目前无法备份刷桥前的原厂固件。仅适用于 KODAK CHARMERA，不能保证所有硬件批次兼容。"));
+                    if(!ConfirmUpgrade()) { Cancel(drive);return; }
+                    if(!File.Exists(OwnedFile(drive,pending)))CopyUpgrade(drive,pending.package);
+                    drive=WaitBridge(drive);readable=CanReadBridge(drive);
                 }
-            }
-            if(File.Exists(PendingPath) && package.to_sha256!=pending.package.to_sha256) {
+                Util.Require(readable,I18n.T("调试桥未生效，已停止；不会继续刷入滤镜。"));
+                record=CheckedBackup(drive);Complete(drive,record);Remember(record);
+                Console.WriteLine(I18n.T("刷桥后的双份备份已校验并保留；这不是刷桥前的原厂备份。"));
+            } else if(!readable) {
+                // Withdraw an older direct-install file before installing the bridge.
                 Cancel(drive);Console.WriteLine(I18n.T("已撤回此前尚未执行的升级文件。"));
             }
         }
-        Console.WriteLine(I18n.T("仅适用于 KODAK CHARMERA。不会读取或备份刷前固件；USB 标识不能确认硬件批次兼容。"));
+        if(!readable) {
+            Package bridge=GetBridge();Validate(bridge);
+            Console.WriteLine(I18n.T("首次刷桥会覆盖现有固件，目前无法备份刷桥前的原厂固件。仅适用于 KODAK CHARMERA，不能保证所有硬件批次兼容。"));
+            if(!ConfirmUpgrade())return;
+            using(var r=Open(drive,false)) {}
+            string bridgeFile=CopyUpgrade(drive,bridge);
+            SaveJson(PendingPath,new Pending { drive=drive,package=bridge,filename=Path.GetFileName(bridgeFile),source_unverified=true });
+            drive=WaitBridge(drive);
+            Util.Require(CanReadBridge(drive),I18n.T("调试桥未生效，已停止；不会继续刷入滤镜。"));
+            record=CheckedBackup(drive);Complete(drive,record);Remember(record);
+            Console.WriteLine(I18n.T("刷桥后的双份备份已校验并保留；这不是刷桥前的原厂备份。"));
+        }
+        if(record==null)record=CheckedBackup(drive);
+        Remember(record);
+        Package package=action=="restore"?(hadOriginal?Recovery(record):spare):bundle.package;
+        if(action=="restore" && package.id!="restore-original")package.from_sha256=record.sha256;
+        Validate(package);Console.WriteLine(I18n.T("目标：")+(action=="restore"?package.name:"More Pixel Filters | H 400x300 / L 200x150"));
+        if(File.Exists(PendingPath)) {
+            Pending pending=ReadJson<Pending>(PendingPath);
+            if(Targets(pending.package).Contains(record.sha256)) {
+                Complete(drive,record);Console.WriteLine(I18n.T("上次升级已验证，升级文件已清理。"));
+            } else if(package.to_sha256!=pending.package.to_sha256) {
+                Cancel(drive);Console.WriteLine(I18n.T("已撤回此前尚未执行的升级文件。"));
+            }
+        }
+        if(Targets(package).Contains(record.sha256)) { Console.WriteLine(I18n.T("已安装此版本，无需重复升级。"));return; }
+        Util.Require(Sources(package).Contains(record.sha256),I18n.T("当前固件与升级包不匹配"));
         if(action=="restore" && package.id=="shared-bridge-recovery")Console.WriteLine(I18n.T("备用固件保留调试桥、没有新增滤镜，不是纯原厂固件；仅在 SD 升级入口仍可启动时用于恢复。"));
         if(!ConfirmUpgrade()) { if(File.Exists(PendingPath))Cancel(drive);return; }
-        // Recheck the USB identity after consent, without depending on a debug bridge.
-        using(var r=Open(drive,false)) {}
         if(!File.Exists(PendingPath)) {
-            string target=CopyUpgrade(drive,package);
-            SaveJson(PendingPath,new Pending { drive=drive,package=package,filename=Path.GetFileName(target),source_unverified=true });
+            Stage(drive,package,record);
         } else {
             string target=OwnedFile(drive,ReadJson<Pending>(PendingPath));
-            if(!File.Exists(target))CopyUpgrade(drive,package);
+            if(!File.Exists(target))StageFiles(drive,package,record.sha256);
         }
         Console.WriteLine(I18n.T("升级文件已准备并读回校验。"));
         drive=Wait(drive);Console.WriteLine(I18n.T("已重新连接，正在验证实际固件…"));VerifyUpgrade(drive);
         Console.WriteLine(action=="restore"?I18n.T("恢复成功，实际固件一致，升级文件已清理。"):I18n.T("升级成功，实际固件一致，升级文件已清理。"));
     }
     public void Menu() {
-        Console.WriteLine(I18n.T("更多像素滤镜 · CHARMERA"));Console.WriteLine(I18n.T("安装前下载备用恢复固件；恢复优先使用已有本机备份。"));
+        Console.WriteLine(I18n.T("更多像素滤镜 · CHARMERA"));Console.WriteLine(I18n.T("安装顺序：调试桥 → 双份备份 → 像素滤镜。"));
         while(true) {
-            Console.WriteLine(I18n.T("\n0 退出\n1 一键安装 / 更新\n2 下载备用恢复固件\n3 恢复固件"));
+            Console.WriteLine(I18n.T("\n0 退出\n1 一键安装（刷桥 → 备份 → 滤镜）\n2 下载备用恢复固件\n3 恢复固件"));
             Console.WriteLine("L Language / \u8bed\u8a00");
             Console.Write(I18n.T("请选择 [0-3]："));
             string choice=Console.ReadLine();if(choice==null||choice.Trim()=="0")return;choice=choice.Trim();

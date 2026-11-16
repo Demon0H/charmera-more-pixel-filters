@@ -14,7 +14,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## Downloads
 
-[PowerShell installer](dist/2026.11.15.1/more-pixel-filters.ps1) · [Modified firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Recovery firmware](firmware/recovery/README.md)
+[PowerShell installer](dist/2026.11.15.2/more-pixel-filters.ps1) · [Initial debug bridge](firmware/bridge/README.md) · [Modified firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Recovery firmware](firmware/recovery/README.md)
 
 The shared recovery firmware retains the debug bridge and has no added filters. **It is not unmodified stock firmware.**
 
@@ -22,13 +22,19 @@ The shared recovery firmware retains the debug bridge and has no added filters. 
 
 ```text
 0 Exit
-1 Install / update
+1 Install (bridge -> backup -> filters)
 2 Download recovery firmware
 3 Restore firmware
 L Switch language
 ```
 
-Insert the SD card, connect USB, and select `1`. The tool downloads and verifies recovery firmware first. Type `yes` to stage the SD upgrade, then follow the upgrade and reconnect prompts. **Stock cameras do not need a preinstalled debug bridge; no pre-flash firmware backup is made.** Do not interrupt power or remove the card during upgrading.
+Insert the SD card, connect USB, and select `1`:
+
+1. If the debug bridge is missing, type `yes` and follow the bridge upgrade prompts. An existing supported bridge skips this step.
+2. After the bridge upgrade reaches 100%, reconnect exactly as prompted. The tool reads the full firmware twice, verifies and preserves the backup, then removes the bridge upgrade file.
+3. Type `yes` again to flash the pixel filters. Reconnect for verification and upgrade-file cleanup.
+
+Do not interrupt power or remove the card during an upgrade. See [manual bridge installation](firmware/bridge/README.md); never stage both upgrade files together.
 
 ## Filters
 
@@ -42,8 +48,9 @@ All six examples use [the same AI-generated source](assets/demo/source-generated
 
 ## Compatibility and recovery
 
-- Windows and KODAK CHARMERA only. Pre-flash checks cover the USB identity and upgrade package, not a full source firmware read or every hardware revision. The direct stock installation flow passed offline tests; hardware testing on an untouched stock camera is pending.
-- Recovery downloads: `%LOCALAPPDATA%\CharmeraStudio\recovery`. Option `3` prefers an existing local backup; otherwise it uses the shared recovery image, which cannot reproduce a camera's unknown original firmware.
+- Windows and KODAK CHARMERA only. Order: bridge -> backup -> filters. Other hardware revisions remain unverified. Cameras with an existing bridge are backed up before updating.
+- **A pre-bridge stock backup is unavailable. The preserved backup is post-bridge firmware, not unmodified stock firmware.** Mismatching backups or unsupported source firmware stop the filter upgrade.
+- Backups: `%LOCALAPPDATA%\CharmeraStudio\backups`; first preserved backup: `original-firmware`; recovery downloads: `recovery`. Option `3` prefers an existing local backup, otherwise the shared recovery image.
 - Recovery requires a working SD updater; it cannot guarantee recovery from every brick. After upgrading, two full firmware reads must match each other and a known target hash before the tool removes its upgrade file.
 
 ## Star History

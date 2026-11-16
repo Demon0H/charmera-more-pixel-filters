@@ -95,5 +95,16 @@
   "未完成的升级记录与相机盘符不匹配": "Pending upgrade record does not match the camera volume",
   "未开放固件读取；升级后无法验证，请保留恢复包和升级记录。": "Firmware reads are unavailable after upgrading. Keep the recovery package and upgrade record.",
   "安装前下载备用恢复固件；恢复优先使用已有本机备份。": "Download recovery firmware before installing; restore prefers an existing local backup.",
-  "\n0 退出\n1 一键安装 / 更新\n2 下载备用恢复固件\n3 恢复固件": "\n0 Exit\n1 Install / update\n2 Download recovery firmware\n3 Restore firmware"
+  "\n0 退出\n1 一键安装 / 更新\n2 下载备用恢复固件\n3 恢复固件": "\n0 Exit\n1 Install / update\n2 Download recovery firmware\n3 Restore firmware",
+  "安装顺序：调试桥 → 双份备份 → 像素滤镜。": "Installation order: debug bridge -> double backup -> pixel filters.",
+  "\n0 退出\n1 一键安装（刷桥 → 备份 → 滤镜）\n2 下载备用恢复固件\n3 恢复固件": "\n0 Exit\n1 Install (bridge -> backup -> filters)\n2 Download recovery firmware\n3 Restore firmware",
+  "首次刷桥会覆盖现有固件，目前无法备份刷桥前的原厂固件。仅适用于 KODAK CHARMERA，不能保证所有硬件批次兼容。": "The first bridge flash overwrites the existing firmware. Pre-bridge stock firmware cannot currently be backed up. KODAK CHARMERA only; compatibility with every hardware revision is not guaranteed.",
+  "正在下载并校验初始调试桥…": "Downloading and verifying the initial debug bridge...",
+  "初始 USB 调试桥（无新增滤镜）": "Initial USB debug bridge (no added filters)",
+  "调试桥未生效，已停止；不会继续刷入滤镜。": "The debug bridge is not active. Stopped without staging the filter firmware.",
+  "刷桥后的双份备份已校验并保留；这不是刷桥前的原厂备份。": "Two matching post-bridge backups have been verified and preserved. They are not a backup of the pre-bridge stock firmware.",
+  "刷桥到 100% 后：关机取卡 → 不插卡开机等待 5 秒 → 保持开机插回 SD 卡 → 接回 USB，中途不要再关机。": "After the bridge upgrade reaches 100%: power off and remove the card -> power on without a card and wait 5 seconds -> insert the card while the camera stays on -> reconnect USB without powering off again.",
+  "首次桥文件会再次触发升级；请按上述顺序接回，让工具验证备份后删除它。": "The initial bridge file would trigger another upgrade. Reconnect in the order above so the tool can verify the backup and remove it.",
+  "请选择的操作需要先完成调试桥安装和备份。": "Complete debug bridge installation and backup before continuing.",
+  "升级期间不要断电或拔卡。": "Do not interrupt power or remove the card during the upgrade."
 }
