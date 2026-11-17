@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-17",
+  "host": "Windows x86_64",
+  "python": "3.14.5",
+  "zig": "0.13.0",
+  "clang": "18.1.6",
+  "basis": "Existing repository recovery SD image plus 0x20000 bytes of FF; no private dump required",
+  "manifest": {
+    "sha256": "23704722a192371387c69ce5317ab6c28177316e129b317d88db7b3438a95053",
+    "raw_sha256": "5c30cc86dd7653cb4c59438e3660b81b97c5c7d45fdc46e3e943c1bb52293523",
+    "byte_identical": true,
+    "different_bytes": 0,
+    "constants": {
+      "PAYLOAD_BYTES": 9728,
+      "PAYLOAD_FLASH": 1097728,
+      "PAYLOAD_SUM": 955062,
+      "RELOC_COUNT": 31,
+      "RELOC_OFFSET": 9356,
+      "PAYLOAD_LINK": 65536,
+      "ENTRY_OFFSET": 0
+    },
+    "source_sha256": {
+      "charmera_cmd.cs": "f8cb1367727fe45cc1480422a2282e6ba9e8fb331d47a2f04f6bf3f3d5e5a513",
+      "charmera_cmd_tests.cs": "d46a6879872519e421821009c4935f72e71f38d4e78c89d33199e3f35da71cdb",
+      "retro-presets.json": "6ef0365afee83d3c3385039eafe2ee1e967b3eea09f2f1db8019513b276b1ab4",
+      "retro_boot_loader.c": "ffaafbff07a2a44a4be960ca751b30e6550bfcf18557c5be336bcd5542c0042b",
+      "retro_camera_plugin.c": "732f76a3ed6c9bcebc692511e2bdae46012cc5e18db51c4d12bdbe2941ff88be",
+      "retro_fast.c": "da782fd220b883a01fd2669a74df0893560fccaab4ab9f33aab82c0c84fb66d9",
+      "retro_fast.h": "7b8e37dfe34ba3aa99de95ad2fab04af6ab4c34f869610a04b8242c87e3dad2a",
+      "retro_pixelizer.h": "471d855aa425eb974f35daa44d6a860c8195b5bb942d44afb2bf025dbc34519a"
+    }
+  },
+  "components": {
+    "payload.bin": {
+      "sha256": "5d335dc759a85d97b3b5ff7e3485b341f812d5756627ea84240be38ffecd3a56",
+      "matches_historical": true
+    },
+    "loader.bin": {
+      "sha256": "1dcbe9420367227052852af4d111797aa6a43fc6128cc25a04379e2263f2564c",
+      "matches_historical": true
+    }
+  },
+  "elf_byte_identical": {
+    "payload.elf": false,
+    "loader.elf": false
+  },
+  "offline_verification": {
+    "relocated_bases": [
+      "0x240000",
+      "0x350000",
+      "0x600000"
+    ],
+    "relocation_count": 31,
+    "repeated_boot": "no new allocations/reads",
+    "failure_cases": [
+      "allocation",
+      "read",
+      "checksum",
+      "profile",
+      "lut"
+    ],
+    "boot_register_flags_stack": "preserved",
+    "guards": true,
+    "ram_shadow": {
+      "shadow_pages": 38,
+      "native_fallback_cases": 3,
+      "buffer_guards": true,
+      "device_io": false
+    },
+    "device_io": false,
+    "flash_writes": false
+  },
+  "ram_simulation": {
+    "cases": [
+      {
+        "case": "successful_attach",
+        "writes": 2649,
+        "f001_restored": true,
+        "spi_restored": true,
+        "worker_restored": true,
+        "shadow_freed": true,
+        "camera_hooks_rolled_back": false
+      },
+      {
+        "case": "interrupted_spi_hook",
+        "writes": 2657,
+        "f001_restored": true,
+        "spi_restored": true,
+        "worker_restored": true,
+        "shadow_freed": true,
+        "camera_hooks_rolled_back": true
+      },
+      {
+        "case": "interrupted_after_attach",
+        "writes": 2661,
+        "f001_restored": true,
+        "spi_restored": true,
+        "worker_restored": true,
+        "shadow_freed": true,
+        "camera_hooks_rolled_back": true
+      }
+    ],
+    "device_io": false,
+    "flash_writes": false,
+    "peripherals": "mocked"
+  },
+  "elf_differences": {
+    "sections": [
+      ".debug_info",
+      ".debug_str",
+      ".debug_line"
+    ],
+    "reason": "Different absolute source/build paths in DWARF. Allocated sections and final packed firmware are identical."
+  },
+  "ram_hardware_retested": false,
+  "reconstruction": {
+    "linker_scripts": "Recovered original linker order and addresses",
+    "build_and_pack": "Original algorithm reorganized into standalone commands",
+    "ram_test": "Reconstructed from preserved RAM-shadow and bridge tools; removed prior-session dependencies; offline simulation verified"
+  },
+  "unchanged_remote_files": [
+    "src/",
+    "firmware/",
+    "dist/",
+    "install.ps1",
+    "more-pixel-filters-custom.ps1",
+    "more-pixel-filters-custom.cmd",
+    "README.md",
+    "README.en.md",
+    "README.zh-CN.md"
+  ]
+}
