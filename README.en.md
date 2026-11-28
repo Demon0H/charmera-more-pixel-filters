@@ -14,9 +14,12 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## Downloads
 
-[PowerShell installer](dist/2026.11.28.1/more-pixel-filters.ps1)
+[PowerShell installer](dist/2026.11.28.2/more-pixel-filters.ps1)
 
-[Version 1 firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Version 2 firmware](firmware/modified/JH_5408202611280001_0FC56E6B.bin)
+| Supported cameras | Stock firmware / sensor | Download |
+| --- | --- | --- |
+| Early-batch KODAK CHARMERA 1987 | v006 / SP140A | [Download firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) |
+| Later-batch KODAK CHARMERA 1987 and Millennium II | v012 / OV9732 | [Download firmware](firmware/modified/JH_5408202611280001_0FC56E6B.bin) |
 
 ## Install
 
@@ -24,7 +27,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 2. Enter the matching version and microSD drive letter, then type `yes`. The tool verifies and stages the image. Both versions use the camera’s SD updater directly, with no separate debug bridge installation.
 3. Safely eject, insert the card with the camera off, and power on. Keep power connected and the card inserted until the update reaches 100%. Power off and remove the update file using a card reader.
 
-If Version 1 shows the menu but hangs when entering shooting mode, check the sensor. Consider Version 2 only if OV9732 is confirmed and the SD updater still works.
+If the camera shows the menu but hangs when entering shooting mode, the firmware may not match the sensor. Verify the hardware batch and confirm the SD updater still works before attempting another update.
 
 ## Filters
 

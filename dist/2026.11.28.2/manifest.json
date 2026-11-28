@@ -1,0 +1,29 @@
+{
+  "version": "2026.11.28.2",
+  "script_sha256": "f5bef3e931890ab209269919cf2a7571048bfe65c1569bd17cc660d53b19f58c",
+  "platform": "Windows PowerShell 5.1",
+  "batch_selection": "explicit",
+  "firmware": {
+    "profile": "v012 / OV9732",
+    "filename": "JH_5408202611280001_0FC56E6B.bin",
+    "sha256": "9c3b2d389ec1968cae8a53c19f34be2d033b73114476443af90d1aabdeb8469f",
+    "bytes": 1966080,
+    "timestamp_offset": "0x218d0",
+    "compatibility_reported": [
+      "later-batch 1987",
+      "Millennium II"
+    ],
+    "hardware_retested": false,
+    "device_backup": false,
+    "post_flash_readback": false
+  },
+  "installation": "direct SD staging",
+  "separate_debug_bridge_installation": false,
+  "v006": {
+    "filename": "JH_5408202611130001_0F14583C.bin",
+    "profile": "v006 / SP140A",
+    "sha256": "23704722a192371387c69ce5317ab6c28177316e129b317d88db7b3438a95053"
+  },
+  "factory_restore_available": false,
+  "factory_firmware_provided": false
+}

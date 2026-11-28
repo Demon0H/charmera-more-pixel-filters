@@ -14,9 +14,12 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## 下载
 
-[安装工具.ps1](dist/2026.11.28.1/more-pixel-filters.ps1)
+[安装工具.ps1](dist/2026.11.28.2/more-pixel-filters.ps1)
 
-[第1版固件](firmware/modified/JH_5408202611130001_0F14583C.bin) · [第2版固件](firmware/modified/JH_5408202611280001_0FC56E6B.bin)
+| 支持范围 | 对应原厂固件 / 传感器 | 下载 |
+| --- | --- | --- |
+| KODAK CHARMERA 1987 早期批次 | v006 / SP140A | [下载固件](firmware/modified/JH_5408202611130001_0F14583C.bin) |
+| KODAK CHARMERA 1987 新批次、二代千禧 | v012 / OV9732 | [下载固件](firmware/modified/JH_5408202611280001_0FC56E6B.bin) |
 
 ## 安装
 
@@ -24,7 +27,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 2. 输入对应版本和 microSD 盘符，再输入 `yes`。脚本校验固件并写入 SD 卡。两版均可直接走相机 SD 升级流程，无需单独刷调试桥。
 3. 安全弹出后关机插卡，再开机等升级到 100%。期间不要断电或拔卡。升级完成后关机，用读卡器删除卡上的升级文件。
 
-如果已经刷了第一版，菜单正常但进拍摄界面卡住，可能是传感器版本不匹配。确认是 OV9732、且 SD 升级入口仍可用，再考虑第二版。**第二版暂不支持还原原厂固件。**
+如果菜单能打开但进入拍摄界面时卡住，可能是固件与传感器不匹配。再次升级前，先确认硬件批次，并确认 SD 升级入口仍可用。
 
 ## 滤镜效果
 
