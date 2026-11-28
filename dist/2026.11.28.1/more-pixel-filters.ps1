@@ -73,7 +73,7 @@ if ($VerifyOnly) {
 function Stage-Firmware([string]$Batch) {
     $image = $Images[$Batch]
     if ($Batch -eq 'v012') {
-        Write-Host (T '第二版仅适用于已确认是 v012 / OV9732 的新批次 1987 或二代千禧。当前暂不提供还原原厂固件的功能或恢复包。' 'Version 2 is for confirmed v012 / OV9732 units. Factory restore and a matching recovery package are currently unavailable through this project.')
+        Write-Host (T '第二版仅适用于已确认是 v012 / OV9732 的新批次 1987 或二代千禧。' 'Version 2 is for confirmed v012 / OV9732 units.')
     } else {
         Write-Host (T '第一版仅适用于 v006 / SP140A 的早期 1987。' 'Version 1 is for early v006 / SP140A 1987 units.')
     }
@@ -111,9 +111,10 @@ function Stage-Firmware([string]$Batch) {
 
 Write-Host (T '更多像素滤镜 · 直接安装' 'More Pixel Filters | Direct installation')
 Write-Host (T '1 第一版：早期 1987（v006 / SP140A）' '1 Version 1: Early 1987 (v006 / SP140A)')
-Write-Host (T '2 第二版：新批次 1987 / 二代千禧（v012 / OV9732，暂不支持还原原厂固件）' '2 Version 2: Later 1987 / Millennium II (v012 / OV9732, factory restore unavailable)')
+Write-Host (T '2 第二版：新批次 1987 / 二代千禧（v012 / OV9732）' '2 Version 2: Later 1987 / Millennium II (v012 / OV9732)')
 Write-Host (T '0 退出（不确定批次请选择退出）' '0 Exit (choose this if unsure of the batch)')
 Write-Host (T '如果已经装了第一版，菜单正常但无法进入拍摄界面，先核对传感器；确认 OV9732 再选择第二版。' 'If Version 1 opens the menu but cannot enter shooting mode, verify the sensor. Choose Version 2 only if OV9732 is confirmed.')
+Write-Host (T '两版均不提供恢复。如需还原，请自行下载与相机硬件批次匹配的原版固件，本项目不提供原版固件或恢复工具。' 'To restore either version, obtain the matching original factory firmware yourself. This project does not provide factory firmware or a restore tool.')
 switch (Read-Host (T '选择 [0–2]' 'Select [0–2]')) {
     '1' { Stage-Firmware 'v006' }
     '2' { Stage-Firmware 'v012' }

@@ -1,6 +1,6 @@
 {
   "version": "2026.11.28.1",
-  "script_sha256": "6b4c09592fb5e31c106002ede7e2f6a45641dc7bb6da322b1d71144e581e0a5a",
+  "script_sha256": "ac616af039c7bb2549333069befc39edc3b253f629a70689a194b9c07557511a",
   "platform": "Windows PowerShell 5.1",
   "batch_selection": "explicit",
   "firmware": {
@@ -15,8 +15,7 @@
     ],
     "hardware_retested": false,
     "device_backup": false,
-    "post_flash_readback": false,
-    "factory_restore_available": false
+    "post_flash_readback": false
   },
   "installation": "direct SD staging",
   "separate_debug_bridge_installation": false,
@@ -24,5 +23,7 @@
     "filename": "JH_5408202611130001_0F14583C.bin",
     "profile": "v006 / SP140A",
     "sha256": "23704722a192371387c69ce5317ab6c28177316e129b317d88db7b3438a95053"
-  }
+  },
+  "factory_restore_available": false,
+  "factory_firmware_provided": false
 }

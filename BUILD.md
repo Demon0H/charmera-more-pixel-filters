@@ -1,7 +1,7 @@
 # 从源码重建固件
 
 依赖：[Zig 0.13.0](https://ziglang.org/download/0.13.0/release-notes.html)、Python 3.10+。
-基础固件已在仓库的 `firmware/recovery/` 中，无需私人备份文件。
+基础固件已在仓库的 `firmware/bridge/` 中，无需私人备份文件。
 
 在仓库根目录执行：
 

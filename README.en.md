@@ -24,7 +24,7 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 2. Enter the matching version and microSD drive letter, then type `yes`. The tool verifies and stages the image. Both versions use the camera’s SD updater directly, with no separate debug bridge installation.
 3. Safely eject, insert the card with the camera off, and power on. Keep power connected and the card inserted until the update reaches 100%. Power off and remove the update file using a card reader.
 
-If Version 1 shows the menu but hangs when entering shooting mode, check the sensor. Consider Version 2 only if OV9732 is confirmed and the SD updater still works. **Factory restore for Version 2 is currently unavailable.**
+If Version 1 shows the menu but hangs when entering shooting mode, check the sensor. Consider Version 2 only if OV9732 is confirmed and the SD updater still works.
 
 ## Filters
 
@@ -38,9 +38,11 @@ All six examples use [the same AI-generated source](assets/demo/source-generated
 
 ## Compatibility and recovery
 
-- Direct installation verifies the staged SD file. It cannot identify the sensor, back up the camera, or verify its firmware after the update.
-- The [early-batch recovery image](firmware/recovery/README.md) retains the debug bridge and has no added filters. Recovery requires a working SD updater.
-- Later-batch compatibility was reported by the contributor and has not been retested on hardware by this project. No matching stock recovery image is provided. Do not use the early-batch recovery image.
+Direct installation verifies the staged SD file. It cannot identify the sensor, back up the camera, or verify its firmware after the update.
+
+To restore either version, download the original factory firmware that matches your camera’s hardware batch and follow its update instructions. This project provides neither original factory firmware nor a restore tool. The camera’s SD updater must still work.
+
+Later-batch compatibility was reported by the contributor. This project has not retested it on hardware.
 
 ## Star History
 

@@ -5,7 +5,7 @@ import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE_PATH = ROOT / "firmware/recovery/JH_5408202505201029_0F065D54.bin"
+BASE_PATH = ROOT / "firmware/bridge/JH_5408202611020010_0F065D54.bin"
 TARGET_PATH = ROOT / "firmware/modified/JH_5408202611130001_0F14583C.bin"
 BASE_SD_SHA = "af8d0870607bc681ac1f5e858bb827a96255db41bbe9afb3578af33cf6e5cc0d"
 BASE_RAW_SHA = "af780ac2dc4ca3a146d6bbdb5670c5f2584f41aa20535d16ad1762cdde1703e9"
