@@ -14,12 +14,14 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## 下载
 
-[安装工具.ps1](dist/2026.11.28.2/more-pixel-filters.ps1)
+[安装工具.ps1](dist/2026.11.28.3/more-pixel-filters.ps1)
 
 | 支持范围 | 对应原厂固件 / 传感器 | 下载 |
 | --- | --- | --- |
 | KODAK CHARMERA 1987 早期批次 | v006 / SP140A | [下载固件](firmware/modified/JH_5408202611130001_0F14583C.bin) |
 | KODAK CHARMERA 1987 新批次、二代千禧 | v012 / OV9732 | [下载固件](firmware/modified/JH_5408202611280001_0FC56E6B.bin) |
+
+**二代千禧刷入说明**：刷入后，滤镜库会变为一代 CHARMERA 的原生滤镜，加上本项目新增的滤镜。本项目不提供刷回二代千禧原厂固件的方法。
 
 ## 安装
 
@@ -43,9 +45,9 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 直接安装只校验写入的 SD 文件，无法自动识别传感器、备份相机固件或刷后回读。
 
-两版如需恢复，请自行下载与相机硬件批次匹配的原版固件，并按其升级说明操作。本项目不提供原版固件或恢复工具。恢复需要相机的 SD 升级入口仍可用。
+两版如需恢复，请自行下载与相机硬件批次匹配的原版固件，并按其升级说明操作。本项目不提供原版固件、恢复工具或刷回教程。恢复需要相机的 SD 升级入口仍可用。
 
-新批次的兼容范围由提交者提供，本项目未复测实机。
+v012 / OV9732 固件已做过实机测试。
 
 ## Star History
 

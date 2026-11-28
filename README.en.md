@@ -14,12 +14,14 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## Downloads
 
-[PowerShell installer](dist/2026.11.28.2/more-pixel-filters.ps1)
+[PowerShell installer](dist/2026.11.28.3/more-pixel-filters.ps1)
 
 | Supported cameras | Stock firmware / sensor | Download |
 | --- | --- | --- |
 | Early-batch KODAK CHARMERA 1987 | v006 / SP140A | [Download firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) |
 | Later-batch KODAK CHARMERA 1987 and Millennium II | v012 / OV9732 | [Download firmware](firmware/modified/JH_5408202611280001_0FC56E6B.bin) |
+
+**Millennium II:** Installing this firmware replaces its filter library with the first-generation CHARMERA stock filters and adds this project’s filters. This project does not provide a way to flash back to Millennium II stock firmware.
 
 ## Install
 
@@ -43,9 +45,9 @@ All six examples use [the same AI-generated source](assets/demo/source-generated
 
 Direct installation verifies the staged SD file. It cannot identify the sensor, back up the camera, or verify its firmware after the update.
 
-To restore either version, download the original factory firmware that matches your camera’s hardware batch and follow its update instructions. This project provides neither original factory firmware nor a restore tool. The camera’s SD updater must still work.
+To restore either version, download the original factory firmware that matches your camera’s hardware batch and follow its update instructions. This project provides neither factory firmware, a restore tool, nor flashback instructions. The camera’s SD updater must still work.
 
-Later-batch compatibility was reported by the contributor. This project has not retested it on hardware.
+The v012 / OV9732 firmware has been tested on physical hardware.
 
 ## Star History
 
