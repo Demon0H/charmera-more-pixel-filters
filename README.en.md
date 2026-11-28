@@ -14,27 +14,17 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 ## Downloads
 
-[PowerShell installer](dist/2026.11.15.2/more-pixel-filters.ps1) · [Initial debug bridge](firmware/bridge/README.md) · [Modified firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Recovery firmware](firmware/recovery/README.md)
+[PowerShell installer](dist/2026.11.28.1/more-pixel-filters.ps1)
 
-The shared recovery firmware retains the debug bridge and has no added filters. **It is not unmodified stock firmware.**
+[Version 1 firmware](firmware/modified/JH_5408202611130001_0F14583C.bin) · [Version 2 firmware](firmware/modified/JH_5408202611280001_0FC56E6B.bin)
 
-## Usage
+## Install
 
-```text
-0 Exit
-1 Install (bridge -> backup -> filters)
-2 Download recovery firmware
-3 Restore firmware
-L Switch language
-```
+1. Launch the tool in Windows PowerShell. Choose `1` for a confirmed early 1987 (v006 / SP140A), or `2` for a confirmed later 1987 or Millennium II (v012 / OV9732). The shell design is only a clue. Exit if unsure.
+2. Enter the matching version and microSD drive letter, then type `yes`. The tool verifies and stages the image. Both versions use the camera’s SD updater directly, with no separate debug bridge installation.
+3. Safely eject, insert the card with the camera off, and power on. Keep power connected and the card inserted until the update reaches 100%. Power off and remove the update file using a card reader.
 
-Insert the SD card, connect USB, and select `1`:
-
-1. If the debug bridge is missing, type `yes` and follow the bridge upgrade prompts. An existing supported bridge skips this step.
-2. After the bridge upgrade reaches 100%, reconnect exactly as prompted. The tool reads the full firmware twice, verifies and preserves the backup, then removes the bridge upgrade file.
-3. Type `yes` again to flash the pixel filters. Reconnect for verification and upgrade-file cleanup.
-
-Do not interrupt power or remove the card during an upgrade. See [manual bridge installation](firmware/bridge/README.md); never stage both upgrade files together.
+If Version 1 shows the menu but hangs when entering shooting mode, check the sensor. Consider Version 2 only if OV9732 is confirmed and the SD updater still works. **Factory restore for Version 2 is currently unavailable.**
 
 ## Filters
 
@@ -48,10 +38,9 @@ All six examples use [the same AI-generated source](assets/demo/source-generated
 
 ## Compatibility and recovery
 
-- Windows and KODAK CHARMERA only. Order: bridge -> backup -> filters. Other hardware revisions remain unverified. Cameras with an existing bridge are backed up before updating.
-- **A pre-bridge stock backup is unavailable. The preserved backup is post-bridge firmware, not unmodified stock firmware.** Mismatching backups or unsupported source firmware stop the filter upgrade.
-- Backups: `%LOCALAPPDATA%\CharmeraStudio\backups`; first preserved backup: `original-firmware`; recovery downloads: `recovery`. Option `3` prefers an existing local backup, otherwise the shared recovery image.
-- Recovery requires a working SD updater; it cannot guarantee recovery from every brick. After upgrading, two full firmware reads must match each other and a known target hash before the tool removes its upgrade file.
+- Direct installation verifies the staged SD file. It cannot identify the sensor, back up the camera, or verify its firmware after the update.
+- The [early-batch recovery image](firmware/recovery/README.md) retains the debug bridge and has no added filters. Recovery requires a working SD updater.
+- Later-batch compatibility was reported by the contributor and has not been retested on hardware by this project. No matching stock recovery image is provided. Do not use the early-batch recovery image.
 
 ## Star History
 
