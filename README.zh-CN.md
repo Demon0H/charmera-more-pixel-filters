@@ -49,6 +49,10 @@ irm https://raw.githubusercontent.com/Demon0H/charmera-more-pixel-filters/main/i
 
 v012 / OV9732 固件已做过实机测试。
 
+## 许可证
+
+Demon_H 的原创部分采用 [MIT-NC](LICENSE)。保留版权和许可声明即可非商业使用、修改和分发。商业使用须事先取得书面授权。[第三方许可](LICENSES/)保持不变。
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Demon0H/charmera-more-pixel-filters&type=Date)](https://star-history.com/#Demon0H/charmera-more-pixel-filters&Date)
