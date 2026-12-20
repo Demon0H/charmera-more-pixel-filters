@@ -51,7 +51,7 @@ The v012 / OV9732 firmware has been tested on physical hardware.
 
 ## License
 
-Original contributions by Demon_H use [MIT-NC](LICENSE). Non-commercial use, modification and redistribution are allowed with notices intact. Commercial use requires prior written permission. [Third-party licenses](LICENSES/) remain unchanged.
+Original contributions by Demon_H use [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Commercial use is allowed except for parties excluded under Section 2, including Anthropic. Retain the notices and pass on the exclusion. [Third-party licenses](LICENSES/) remain unchanged. No rights to manufacturer firmware are granted.
 
 ## Star History
 
