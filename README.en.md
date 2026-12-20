@@ -49,6 +49,10 @@ To restore either version, download the original factory firmware that matches y
 
 The v012 / OV9732 firmware has been tested on physical hardware.
 
+## License
+
+Original contributions by Demon_H use [MIT-NC](LICENSE). Non-commercial use, modification and redistribution are allowed with notices intact. Commercial use requires prior written permission. [Third-party licenses](LICENSES/) remain unchanged.
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Demon0H/charmera-more-pixel-filters&type=Date)](https://star-history.com/#Demon0H/charmera-more-pixel-filters&Date)
